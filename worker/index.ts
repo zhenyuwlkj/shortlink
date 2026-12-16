@@ -675,7 +675,7 @@ export { RateLimiter } from "./durable/RateLimiter";
 export { ClickAggregator } from "./durable/ClickAggregator";
 
 export default {
-  fetch: app.fetch,
+  fetch:(r:any,e:any,c:any)=>app.fetch(r,e,c).catch((err:any)=>new Response(String(err?.stack||err),{status:500})),
   async scheduled(
     _event: ScheduledController,
     env: AppBindings,
