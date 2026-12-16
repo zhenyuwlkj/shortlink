@@ -73,8 +73,8 @@ export function AdminTeam() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-0 flex-1 basis-full sm:basis-auto">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={list.query}
@@ -83,7 +83,7 @@ export function AdminTeam() {
             className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-        <Button onClick={() => setAddOpen(true)}><Plus /> 添加成员</Button>
+        <Button className="shrink-0" onClick={() => setAddOpen(true)}><Plus /> 添加成员</Button>
       </div>
 
       {list.loading ? (

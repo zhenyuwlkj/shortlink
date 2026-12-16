@@ -70,14 +70,14 @@ export function Admin() {
               end={t.end}
               className={({ isActive }) =>
                 cn(
-                  "inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "inline-flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 py-2 text-[13px] font-medium transition-colors sm:gap-2 sm:px-3 sm:text-sm",
                   isActive
                     ? "bg-muted text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )
               }
             >
-              <Icon className="size-4" />
+              <Icon className="size-4 shrink-0" />
               {t.label}
             </NavLink>
           );

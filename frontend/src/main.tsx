@@ -1,9 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/ibm-plex-sans-thai/400.css";
-import "@fontsource/ibm-plex-sans-thai/500.css";
-import "@fontsource/ibm-plex-sans-thai/600.css";
-import "@fontsource/ibm-plex-sans-thai/700.css";
+// 字体走 index.css 的中文黑体系统栈（PingFang/微软雅黑/Noto Sans SC），
+// 不再引入泰文字体（原 IBM Plex Sans Thai 四个字重基本无用，白占体积）。
+// HumanCheck 的 Press Start 2P 在其组件内单独引入，不受影响。
 import "./index.css";
 import { App } from "./App";
 

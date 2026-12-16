@@ -4,7 +4,7 @@
 
 /* ---------------------------------------------------------------------------
    Swiss minimal: cool slate neutrals, a single configurable brand accent,
-   one type family (IBM Plex Sans Thai) with a strict weight hierarchy.
+   Chinese system sans stack (PingFang / Microsoft YaHei / Noto Sans SC).
 --------------------------------------------------------------------------- */
 @theme {
   --font-sans:

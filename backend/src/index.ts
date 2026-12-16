@@ -17,6 +17,7 @@ import { deleteCustomHostname } from "./lib/cloudflare";
 import { dbMiddleware } from "./middleware/db";
 import { apiKeyAuth, loadSession } from "./middleware/auth";
 import { requireSameOrigin, securityHeaders } from "./middleware/security";
+import { apiBodyLimit, apiWriteRateLimit, limitedBody } from "./middleware/apiGuard";
 import authRoutes, { AUTH_WINDOW_SEC } from "./routes/auth";
 import captchaRoutes from "./routes/captcha";
 import linkRoutes from "./routes/links";
@@ -34,7 +35,12 @@ import { purgeHumanRecords } from "./lib/captcha/store";
 import { handleMcp } from "./mcp";
 import { getCachedPublicConfig, shortOrigin } from "./lib/appconfig";
 import { interstitialPage, linkErrorPage, passwordPage } from "./lib/brandPages";
-import { getCachedLink, putCachedLink, routeDestination } from "./lib/cache";
+import {
+  getCachedLink,
+  markCachedLinkMissing,
+  putCachedLink,
+  routeDestination,
+} from "./lib/cache";
 import { cachePayload } from "./lib/linkCache";
 import { buildShortUrl, findLinkRow, resolveScope } from "./lib/domainScope";
 import {
@@ -72,6 +78,10 @@ app.use("*", securityHeaders);
 
 // --- JSON API ---------------------------------------------------------------
 const api = new Hono<AppEnv>();
+// Coarse backstops first (before DB/auth work): per-IP write rate limit and
+// a request-body size ceiling. Fine-grained limits stay in the routes.
+api.use("*", apiWriteRateLimit);
+api.use("*", apiBodyLimit);
 api.use("*", dbMiddleware);
 // CSRF protections guard cookie-based sessions. Bearer-key requests are
 // CSRF-immune by construction (a browser can't attach the header cross-site),
@@ -165,7 +175,7 @@ app.get("/api/qr/:slug", async (c) => {
 // Public unlock for password-protected links: verify the password, then 302 to
 // the (per-OS) destination, or re-render the prompt with an error. PBKDF2 makes
 // brute force slow; the no-JS form posts here from the unlock page.
-app.post("/api/unlock/:slug", async (c) => {
+app.post("/api/unlock/:slug", limitedBody(16 * 1024), async (c) => {
   const slug = c.req.param("slug");
   if (!isValidCustomSlug(slug)) return linkErrorPage(c, "not-found");
   const body = await c.req.parseBody();
@@ -225,7 +235,7 @@ app.route("/api", api);
 // Remote MCP server (context7-style): agents connect to /mcp with their API
 // key as a Bearer token. Tool calls dispatch back through /api/v1 internally,
 // inheriting auth, validation, rate limits and the admin switches.
-app.all("/mcp", (c) =>
+app.all("/mcp", limitedBody(2 * 1024 * 1024), (c) =>
   handleMcp(c, async (req) => app.fetch(req, c.env, c.executionCtx)),
 );
 
@@ -352,6 +362,10 @@ app.get("/:slug", async (c) => {
       if (row) {
         cached = cachePayload(row);
         c.executionCtx.waitUntil(putCachedLink(kv, scope.domainId, slug, cached));
+      } else {
+        // DB confirmed the slug doesn't exist → short negative cache so
+        // slug probing doesn't hit KV+DB on every request.
+        markCachedLinkMissing(scope.domainId, slug);
       }
     } catch {
       // DB unavailable — a cached link would still have served (KV hit above);
@@ -425,7 +439,14 @@ app.onError((err, c) => {
     // e.g. the validator's malformed-JSON 400 — Hono's default body is English
     // plain text, so answer with the same Chinese { error } shape as the API.
     return c.json(
-      { error: err.status === 400 ? "请求内容格式不正确" : "请求处理失败，请稍后再试" },
+      {
+        error:
+          err.status === 400
+            ? "请求内容格式不正确"
+            : err.status === 413
+              ? "请求内容过大，请减小后重试"
+              : "请求处理失败，请稍后再试",
+      },
       err.status,
     );
   }
@@ -459,6 +480,20 @@ async function serveAssets(c: AppContext): Promise<Response> {
     statusText: res.statusText,
     headers: res.headers,
   });
+  // Fingerprinted build assets (/assets/<name>-<hash>.<ext>) can cache
+  // forever — a content change ships under a new name. NOTE: wrangler's
+  // run_worker_first excludes /assets/*, so in production Cloudflare serves
+  // these directly with its default `max-age=0, must-revalidate` + ETag and
+  // this header only applies when the Worker does serve them (dev, or if
+  // that exclusion is ever removed). The production fix is a `_headers`
+  // file in the assets directory (frontend-owned), not Worker code.
+  if (
+    out.status === 200 &&
+    /^\/assets\/.+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/.test(c.req.path) &&
+    !out.headers.get("content-type")?.includes("text/html")
+  ) {
+    out.headers.set("cache-control", "public, max-age=31536000, immutable");
+  }
   // Inject branding + SEO meta into the SPA shell for crawlers & social unfurls.
   // The pathname drives the per-route canonical / og:url.
   if (out.headers.get("content-type")?.includes("text/html")) {

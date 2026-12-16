@@ -27,18 +27,18 @@ export function Logo({
 }) {
   const { config } = useConfig();
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={cn("inline-flex min-w-0 max-w-full items-center gap-2", className)}>
       {config.logoUrl ? (
         <img
           src={config.logoUrl}
           alt=""
-          className="size-6 rounded object-contain"
+          className="size-6 shrink-0 rounded object-contain"
         />
       ) : (
         <BrandMark className="size-6 text-sm" />
       )}
       {showText && (
-        <span className="text-lg font-bold tracking-tight">{config.appName}</span>
+        <span className="truncate text-lg font-bold tracking-tight">{config.appName}</span>
       )}
     </span>
   );

@@ -28,6 +28,7 @@ const slugField = z
 
 const isoDate = z
   .string()
+  .max(64)
   .refine((v) => !Number.isNaN(Date.parse(v)), "日期无效");
 
 const emailField = z.string().trim().toLowerCase().email().max(254);
@@ -325,7 +326,7 @@ export const deleteAccountSchema = z.object({
 export const qrPresetSchema = z.object({
   name: z.string().trim().min(1).max(40),
   config: z
-    .record(z.string(), z.unknown())
+    .record(z.string().max(128), z.unknown())
     .refine((c) => JSON.stringify(c).length < 600_000, "预设内容过大"),
   projectId: z.string().uuid().optional(),
 });
@@ -336,6 +337,7 @@ export const domainSchema = z.object({
   hostname: z
     .string()
     .trim()
+    .max(4096, "域名过长")
     .transform((v) =>
       v
         .toLowerCase()
@@ -373,7 +375,7 @@ const deepLink = httpUrl.nullable();
 const linkPassword = z.string().min(1, "密码不能为空").max(200).nullable();
 // Saved QR design (a QrCfg object), or null to reset to the default.
 const qrConfigField = z
-  .record(z.string(), z.unknown())
+  .record(z.string().max(128), z.unknown())
   .refine((c) => JSON.stringify(c).length < 600_000, "二维码设计内容过大")
   .nullable();
 
@@ -448,7 +450,7 @@ export const updateLinkSchema = z.object({
 
 // Live availability check for the editor — slug within a chosen domain bucket.
 export const slugCheckSchema = z.object({
-  slug: z.string().trim(),
+  slug: z.string().trim().max(64),
   domainId: linkDomainId.optional(),
 });
 

@@ -23,7 +23,13 @@ import { getClientIp } from "../lib/geo";
 const MAX_REQUEST_BYTES = 64_000;
 
 const captcha = new Hono<AppEnv>();
-captcha.use("*", bodyLimit({ maxSize: MAX_REQUEST_BYTES }));
+captcha.use(
+  "*",
+  bodyLimit({
+    maxSize: MAX_REQUEST_BYTES,
+    onError: (c) => c.json({ error: "请求内容过大，请减小后重试" }, 413),
+  }),
+);
 
 captcha.post(
   "/challenge",

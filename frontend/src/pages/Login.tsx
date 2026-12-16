@@ -29,6 +29,8 @@ export function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // 字段级中文校验提示（失焦或提交后才显示，避免一输入就报错）。
+  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
   const [submitting, setSubmitting] = useState(false);
   // Honeypot — invisible to humans; bots that fill it are rejected.
   const [website, setWebsite] = useState("");
@@ -39,10 +41,20 @@ export function Login() {
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;
 
-  const canSubmit = !submitting && (!checkOn || human !== null);
+  const emailError = !email.trim()
+    ? "请输入邮箱"
+    : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      ? "邮箱格式不正确，例如 name@example.com"
+      : null;
+  const passwordError = !password ? "请输入密码" : null;
+  const showEmailError = Boolean(touched.email && emailError);
+  const showPasswordError = Boolean(touched.password && passwordError);
+  const canSubmit =
+    !submitting && !emailError && !passwordError && (!checkOn || human !== null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setTouched({ email: true, password: true });
     if (!canSubmit) return;
     setSubmitting(true);
     try {
@@ -78,7 +90,7 @@ export function Login() {
           <CardDescription>欢迎回来，请输入你的信息。</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={onSubmit} className="space-y-4">
+          <form onSubmit={onSubmit} className="space-y-4" noValidate>
             {/* Honeypot: hidden from humans (and screen readers); bots fill it. */}
             <input
               type="text"
@@ -99,7 +111,15 @@ export function Login() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+                aria-invalid={showEmailError || undefined}
+                aria-describedby={showEmailError ? "login-email-error" : undefined}
               />
+              {showEmailError && (
+                <p id="login-email-error" role="alert" className="text-xs text-red-600">
+                  {emailError}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">密码</Label>
@@ -110,7 +130,17 @@ export function Login() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onBlur={() => setTouched((t) => ({ ...t, password: true }))}
+                aria-invalid={showPasswordError || undefined}
+                aria-describedby={
+                  showPasswordError ? "login-password-error" : undefined
+                }
               />
+              {showPasswordError && (
+                <p id="login-password-error" role="alert" className="text-xs text-red-600">
+                  {passwordError}
+                </p>
+              )}
             </div>
 
             {checkOn && (

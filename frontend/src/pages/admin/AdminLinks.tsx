@@ -126,18 +126,18 @@ export function AdminLinks({
   return (
     <div className="space-y-4">
       {userId && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+          <span className="min-w-0 break-all">
             正在显示 <span className="font-medium">{userLabel}</span> 的短链
           </span>
-          <button onClick={onClearFilter} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
+          <button onClick={onClearFilter} className="inline-flex shrink-0 items-center gap-1 text-muted-foreground hover:text-foreground">
             <X className="size-3.5" /> 清除
           </button>
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[16rem] flex-1">
+        <div className="relative min-w-0 flex-1 basis-full sm:min-w-[16rem] sm:basis-auto">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={list.query}
@@ -153,7 +153,7 @@ export function AdminLinks({
           </a>
         </Button>
         {list.total !== undefined && (
-          <span className="text-sm text-muted-foreground">
+          <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
             {list.total.toLocaleString()} 条短链
           </span>
         )}
@@ -203,13 +203,19 @@ export function AdminLinks({
                 checked={selected.has(l.id)}
                 onCheckedChange={() => toggle(l.id)}
                 aria-label={`选择 ${l.slug}`}
-                className="mt-0.5"
+                className="mt-0.5 shrink-0"
               />
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate font-medium">/{l.slug}</span>
-                  {!l.isActive && <Badge variant="muted">已暂停</Badge>}
-                  {l.projectName && <Badge variant="secondary">{l.projectName}</Badge>}
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="min-w-0 truncate font-medium">/{l.slug}</span>
+                  {!l.isActive && (
+                    <Badge variant="muted" className="shrink-0">已暂停</Badge>
+                  )}
+                  {l.projectName && (
+                    <Badge variant="secondary" className="max-w-[40%] min-w-0 shrink truncate">
+                      {l.projectName}
+                    </Badge>
+                  )}
                 </div>
                 <div className="truncate text-xs text-muted-foreground">{l.destination}</div>
                 <div className="mt-1 truncate text-xs text-muted-foreground">
@@ -218,7 +224,7 @@ export function AdminLinks({
               </div>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="短链操作" title="更多操作"><MoreHorizontal /></Button>
+                  <Button variant="ghost" size="icon" className="shrink-0" aria-label="短链操作" title="更多操作"><MoreHorizontal /></Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem asChild>

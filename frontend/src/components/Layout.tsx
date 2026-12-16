@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
 import { useConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { prefetchProps } from "@/lib/prefetch";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -61,7 +62,7 @@ export function Layout() {
       {user && (
         <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-card md:flex">
           <div className="flex h-16 items-center border-b px-5">
-            <Link to="/dashboard" className="rounded-md">
+            <Link to="/dashboard" className="min-w-0 rounded-md" {...prefetchProps("/dashboard")}>
               <Logo />
             </Link>
           </div>
@@ -70,7 +71,7 @@ export function Layout() {
               功能菜单
             </p>
             {nav.map((item) => (
-              <NavLink key={item.to} to={item.to} className={navLinkClass} end={item.to === "/dashboard"}>
+              <NavLink key={item.to} to={item.to} className={navLinkClass} end={item.to === "/dashboard"} {...prefetchProps(item.to)}>
                 <item.icon className="size-4 shrink-0" />
                 {item.label}
               </NavLink>
@@ -78,11 +79,11 @@ export function Layout() {
             <p className="px-3 pb-1 pt-5 text-xs font-medium text-muted-foreground">
               快捷入口
             </p>
-            <NavLink to="/dashboard" className={navLinkClass} end>
+            <NavLink to="/dashboard" className={navLinkClass} end {...prefetchProps("/dashboard")}>
               <Link2 className="size-4 shrink-0" />
               我的短链
             </NavLink>
-            <NavLink to="/dashboard/links/new" className={navLinkClass}>
+            <NavLink to="/dashboard/links/new" className={navLinkClass} {...prefetchProps("/dashboard/links/new")}>
               <QrCode className="size-4 shrink-0" />
               短链与二维码
             </NavLink>
@@ -121,22 +122,27 @@ export function Layout() {
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4">
             <Link
               to={user ? "/dashboard" : "/"}
-              className={cn("rounded-md", user && "md:invisible")}
+              className={cn("min-w-0 shrink overflow-hidden rounded-md", user && "md:invisible")}
+              {...(user ? prefetchProps("/dashboard") : {})}
             >
               <Logo />
             </Link>
-            <div className="flex items-center gap-1">
+            <div className="flex min-w-0 items-center gap-1">
               {user && (
-                <nav className="flex items-center gap-1 md:hidden">
-                  {nav.slice(0, 4).map((item) => (
+                <nav
+                  aria-label="功能菜单"
+                  className="flex min-w-0 items-center gap-1 overflow-x-auto md:hidden"
+                >
+                  {nav.map((item) => (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       aria-label={item.label}
                       title={item.label}
+                      {...prefetchProps(item.to)}
                       className={({ isActive }) =>
                         cn(
-                          "flex size-9 items-center justify-center rounded-lg",
+                          "flex size-9 shrink-0 items-center justify-center rounded-lg",
                           isActive
                             ? "bg-primary/10 text-primary"
                             : "text-muted-foreground hover:bg-accent",
@@ -153,7 +159,7 @@ export function Layout() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="gap-2 md:hidden"
+                  className="shrink-0 gap-2 md:hidden"
                   onClick={handleLogout}
                 >
                   <LogOut className="size-4" />
@@ -161,25 +167,25 @@ export function Layout() {
                 </Button>
               ) : (
                 <Button asChild size="sm">
-                  <Link to="/login">登录</Link>
+                  <Link to="/login" {...prefetchProps("/login")}>登录</Link>
                 </Button>
               )}
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-8">
           <Outlet />
         </main>
 
         <footer className="border-t py-6">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-4 text-center text-xs text-muted-foreground sm:flex-row sm:justify-between">
-            <span>{config.appName} — 快速、简洁的短链工具。</span>
-            <span className="flex items-center gap-3">
-              <Link to="/terms" className="hover:text-foreground">
+            <span className="min-w-0 break-words">{config.appName} — 快速、简洁的短链工具。</span>
+            <span className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+              <Link to="/terms" className="hover:text-foreground" {...prefetchProps("/terms")}>
                 服务条款
               </Link>
-              <Link to="/privacy" className="hover:text-foreground">
+              <Link to="/privacy" className="hover:text-foreground" {...prefetchProps("/privacy")}>
                 隐私政策
               </Link>
             </span>

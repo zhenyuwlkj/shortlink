@@ -112,8 +112,8 @@ export function LinkEditor() {
     <form onSubmit={handleSubmit}>
       <header className="mb-6">
         <BackLink to="/dashboard" />
-        <div className="mt-3 flex items-start gap-3">
-          <div className="flex-1">
+        <div className="mt-3 flex flex-wrap items-start gap-3">
+          <div className="min-w-0 flex-1">
             <h1 className="text-xl font-semibold tracking-tight">
               {isEdit ? "编辑品牌短链" : "创建品牌短链与二维码"}
             </h1>
@@ -146,6 +146,10 @@ export function LinkEditor() {
                 value={destination}
                 onChange={(e) => onDestinationChange(e.target.value)}
                 onBlur={normalizeDestination}
+                aria-invalid={
+                  Boolean(destination.trim() && !destValid) || undefined
+                }
+                aria-describedby="destination-hint"
                 className="h-11 pl-9 pr-9 text-base"
               />
               {destValid && (
@@ -153,11 +157,11 @@ export function LinkEditor() {
               )}
             </div>
             {destination.trim() && !destValid ? (
-              <p className="text-xs text-amber-600">
+              <p id="destination-hint" role="alert" className="text-xs text-amber-600">
                 请输入有效链接，例如 example.com——我们会自动为你补上 https://。
               </p>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p id="destination-hint" className="text-xs text-muted-foreground">
                 短链默认跳转到的地址。
               </p>
             )}
@@ -176,8 +180,8 @@ export function LinkEditor() {
                   </>
                 )}
               </Label>
-              <div className="flex items-stretch gap-2">
-                <div className="flex h-9 min-w-0 flex-1 items-center overflow-hidden rounded-md border border-input bg-transparent text-sm focus-within:ring-2 focus-within:ring-ring">
+              <div className="flex flex-wrap items-stretch gap-2">
+                <div className="flex h-9 min-w-[12rem] flex-1 items-center overflow-hidden rounded-md border border-input bg-transparent text-sm focus-within:ring-2 focus-within:ring-ring">
                   {domains.length > 0 ? (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -205,7 +209,7 @@ export function LinkEditor() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   ) : (
-                    <span className="shrink-0 whitespace-nowrap pl-3 text-muted-foreground">
+                    <span className="max-w-[45%] shrink truncate whitespace-nowrap pl-3 text-muted-foreground" title={shortHost}>
                       {shortHost}
                     </span>
                   )}
@@ -214,6 +218,15 @@ export function LinkEditor() {
                     id="alias"
                     className="h-full w-full min-w-0 bg-transparent px-1 text-base outline-none md:text-sm"
                     placeholder="例如 my-link"
+                    aria-invalid={
+                      Boolean(
+                        alias.trim() &&
+                          (!/^[a-zA-Z0-9_-]{3,32}$/.test(alias.trim()) ||
+                            slugStatus === "taken" ||
+                            slugStatus === "reserved"),
+                      ) || undefined
+                    }
+                    aria-describedby="alias-hint"
                     value={alias}
                     onChange={(e) => {
                       setAlias(e.target.value);
@@ -269,6 +282,7 @@ export function LinkEditor() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
+              <div id="alias-hint" aria-live="polite">
               {alias.trim() && !/^[a-zA-Z0-9_-]{3,32}$/.test(alias.trim()) ? (
                 <p className="text-[11px] text-amber-600">
                   3–32 个字符：字母、数字、- 或 _
@@ -286,6 +300,7 @@ export function LinkEditor() {
               ) : slugStrategy ? (
                 <p className="text-[11px] text-muted-foreground">{slugStrategy}后缀</p>
               ) : null}
+              </div>
               {isEdit && (
                 <p className="text-[11px] text-muted-foreground">
                   更改后缀或域名后，旧短链仍可使用——仍会跳转到这里。
@@ -406,7 +421,7 @@ export function LinkEditor() {
       </div>
 
       {/* Sticky action bar (mobile) */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex items-center justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="sticky bottom-0 z-10 -mx-4 mt-5 flex flex-wrap items-center justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
         {actions}
       </div>
     </form>

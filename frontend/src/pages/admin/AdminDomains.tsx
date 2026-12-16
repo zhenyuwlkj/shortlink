@@ -57,8 +57,8 @@ export function AdminDomains() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={list.query}
@@ -68,7 +68,7 @@ export function AdminDomains() {
           />
         </div>
         {list.total !== undefined && (
-          <span className="text-sm text-muted-foreground">
+          <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">
             {list.total.toLocaleString()} 个域名
           </span>
         )}
@@ -90,7 +90,7 @@ export function AdminDomains() {
             <li key={d.id} className="flex items-center gap-3 rounded-lg border bg-card p-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-medium">{d.hostname}</span>
+                  <span className="min-w-0 truncate font-medium">{d.hostname}</span>
                   {d.status === "active" ? (
                     <Badge variant="success"><CheckCircle2 className="size-3.5" /> 已上线</Badge>
                   ) : d.status === "verified" ? (

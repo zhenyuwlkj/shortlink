@@ -192,7 +192,7 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <ProjectSwitcher
             projects={projects}
@@ -229,7 +229,7 @@ export function Dashboard() {
           onSubmit={quickCreate}
           className="flex flex-col gap-2 rounded-xl border bg-card p-3 sm:flex-row sm:items-center sm:gap-3 sm:p-4"
         >
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Link2 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="url"
@@ -238,6 +238,10 @@ export function Dashboard() {
               onChange={(e) => setQuickUrl(e.target.value)}
               placeholder="粘贴长链接以缩短…"
               aria-label="粘贴要缩短的链接"
+              aria-invalid={Boolean(quickUrl.trim() && !quickValid)}
+              aria-describedby={
+                quickUrl.trim() && !quickValid ? "quick-url-error" : undefined
+              }
               className="h-11 w-full rounded-lg border bg-background pl-9 pr-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
@@ -251,7 +255,7 @@ export function Dashboard() {
           </Button>
         </form>
         {quickUrl.trim() && !quickValid && (
-          <p className="px-1 text-xs text-amber-600">
+          <p id="quick-url-error" role="alert" className="px-1 text-xs text-amber-600">
             请输入有效链接，例如 example.com——我们会自动为你补上 https://。
           </p>
         )}
@@ -289,7 +293,7 @@ export function Dashboard() {
         </div>
       ) : links.length === 0 ? (
         search ? (
-          <p className="rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">
+          <p className="break-words rounded-xl border border-dashed px-4 py-16 text-center text-sm text-muted-foreground">
             没有与“{search}”匹配的短链。
           </p>
         ) : (
@@ -300,14 +304,14 @@ export function Dashboard() {
           {links.map((link) => (
             <li
               key={link.id}
-              className="flex items-center gap-3 rounded-lg border bg-card p-4"
+              className="flex items-center gap-2 rounded-lg border bg-card p-3 sm:gap-3 sm:p-4"
             >
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <div className="hidden size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary sm:flex">
                 <Link2 className="size-4" />
               </div>
 
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <a
                     href={link.shortUrl}
                     target="_blank"
@@ -319,7 +323,9 @@ export function Dashboard() {
                   >
                     /{link.slug}
                   </a>
-                  {!link.isActive && <Badge variant="muted">已停用</Badge>}
+                  {!link.isActive && (
+                    <Badge variant="muted" className="shrink-0">已停用</Badge>
+                  )}
                 </div>
                 <div className="truncate text-sm text-muted-foreground">
                   {link.destination}
@@ -332,7 +338,7 @@ export function Dashboard() {
                         type="button"
                         onClick={() => setActiveTag(t)}
                         className={cn(
-                          "rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground",
+                          "max-w-full truncate rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground",
                           activeTag === t && "bg-primary/10 text-primary",
                         )}
                       >
@@ -356,14 +362,14 @@ export function Dashboard() {
                 value={link.shortUrl}
                 label="复制"
                 variant="secondary"
-                className="min-h-11"
+                className="min-h-11 shrink-0"
               />
 
               <Hint label="编辑">
                 <Button
                   variant="ghost"
                   aria-label="编辑短链"
-                  className="min-h-11"
+                  className="min-h-11 shrink-0"
                   onClick={() => navigate(`/dashboard/links/${link.id}/edit`)}
                 >
                   <Pencil /> <span className="hidden sm:inline">编辑</span>
@@ -375,7 +381,7 @@ export function Dashboard() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="size-11"
+                    className="size-11 shrink-0"
                     aria-label="短链操作"
                     title="更多操作"
                   >

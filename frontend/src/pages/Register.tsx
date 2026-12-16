@@ -61,6 +61,11 @@ export function Register() {
 
   if (!loading && user) return <Navigate to="/dashboard" replace />;
 
+  const emailError =
+    email.trim().length > 0 &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+      ? "邮箱格式不正确，例如 name@example.com"
+      : null;
   const score = passwordScore(password);
   const strength = STRENGTH[score];
   const longEnough = password.length >= 8;
@@ -68,7 +73,12 @@ export function Register() {
   const mismatch = confirm.length > 0 && password !== confirm;
   const humanReady = !checkOn || human !== null;
   const canSubmit =
-    !submitting && longEnough && matches && email.trim().length > 0 && humanReady;
+    !submitting &&
+    longEnough &&
+    matches &&
+    email.trim().length > 0 &&
+    !emailError &&
+    humanReady;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -117,7 +127,7 @@ export function Register() {
               </p>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form onSubmit={onSubmit} className="space-y-4" noValidate>
               {/* Honeypot: hidden from humans (and screen readers); bots fill it. */}
               <input
                 type="text"
@@ -139,7 +149,14 @@ export function Register() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  aria-invalid={Boolean(emailError) || undefined}
+                  aria-describedby={emailError ? "register-email-error" : undefined}
                 />
+                {emailError && (
+                  <p id="register-email-error" role="alert" className="text-xs text-red-600">
+                    {emailError}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -153,6 +170,12 @@ export function Register() {
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={
+                      (password.length > 0 && !longEnough) || undefined
+                    }
+                    aria-describedby={
+                      password.length > 0 ? "register-password-hint" : undefined
+                    }
                     className="pr-10"
                   />
                   <button
@@ -178,7 +201,7 @@ export function Register() {
                         />
                       ))}
                     </div>
-                    <p className={cn("text-xs", strength.text)} aria-live="polite">
+                    <p id="register-password-hint" className={cn("text-xs", strength.text)} aria-live="polite">
                       {strength.label}
                       {!longEnough && "——至少 8 个字符"}
                     </p>
@@ -196,6 +219,8 @@ export function Register() {
                     required
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
+                    aria-invalid={mismatch || undefined}
+                    aria-describedby={mismatch ? "register-confirm-error" : undefined}
                     className="pr-10"
                   />
                   {confirm.length > 0 && (
@@ -209,7 +234,7 @@ export function Register() {
                   )}
                 </div>
                 {mismatch && (
-                  <p className="text-xs text-red-600">两次输入的密码不一致。</p>
+                  <p id="register-confirm-error" role="alert" className="text-xs text-red-600">两次输入的密码不一致。</p>
                 )}
               </div>
 

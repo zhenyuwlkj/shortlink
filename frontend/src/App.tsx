@@ -11,11 +11,20 @@ import { Layout } from "@/components/Layout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { PageLoader } from "@/components/PageLoader";
 import { Landing } from "@/pages/Landing";
-import { Login } from "@/pages/Login";
-import { Register } from "@/pages/Register";
-import { Setup } from "@/pages/Setup";
-import { NotFound } from "@/pages/NotFound";
 
+// Landing 保留静态导入（首屏）；其余页面全部懒加载，减小主包。
+const Login = lazy(() =>
+  import("@/pages/Login").then((m) => ({ default: m.Login })),
+);
+const Register = lazy(() =>
+  import("@/pages/Register").then((m) => ({ default: m.Register })),
+);
+const Setup = lazy(() =>
+  import("@/pages/Setup").then((m) => ({ default: m.Setup })),
+);
+const NotFound = lazy(() =>
+  import("@/pages/NotFound").then((m) => ({ default: m.NotFound })),
+);
 // Code-split the heavier authenticated pages.
 const Dashboard = lazy(() =>
   import("@/pages/Dashboard").then((m) => ({ default: m.Dashboard })),
