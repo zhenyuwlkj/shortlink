@@ -30,7 +30,7 @@
     // set an APP_URL env var instead — in Workers Builds → Settings → Variables,
     // or local `.dev.vars` / `export APP_URL=…` — and `scripts/apply-domain.mjs`
     // applies it on deploy.
-    "APP_URL": "https://shortlink.shrill-scene-59d8.workers.dev",
+    "APP_URL": "https://go.ktvwlkj.cv",
     // Database driver: "d1" (default — fully on Cloudflare, $0, nothing to set
     // up) or "postgres" (uncomment the `hyperdrive` block at the bottom and set
     // its id). With D1 the database is auto-created on the first deploy and the
