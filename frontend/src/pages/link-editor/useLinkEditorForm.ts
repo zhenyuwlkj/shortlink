@@ -115,7 +115,7 @@ export function useLinkEditorForm() {
         setLoaded(true);
       })
       .catch(() => {
-        toast.error("Couldn't load that link");
+        toast.error("加载该短链失败");
         navigate("/dashboard");
       });
     return () => {
@@ -247,7 +247,7 @@ export function useLinkEditorForm() {
   async function aiAssist() {
     const dest = destination.trim();
     if (!dest) {
-      toast.error("Enter a destination first");
+      toast.error("请先输入目标链接");
       return;
     }
     setAiLoading(true);
@@ -275,16 +275,16 @@ export function useLinkEditorForm() {
         applied = true;
       }
       if (r.source === "ai" && applied) {
-        toast.success("AI suggestions applied");
+        toast.success("已应用 AI 建议");
       } else {
         optimizeSlug("dash");
         toast.message(
-          r.reason ? `AI unavailable (${r.reason}) — used the optimizer` : "AI unavailable — used the optimizer",
+          r.reason ? `AI 不可用（${r.reason}）——已改用优化器` : "AI 不可用——已改用优化器",
         );
       }
     } catch {
       optimizeSlug("dash");
-      toast.message("AI unavailable — used the offline optimizer");
+      toast.message("AI 不可用——已改用离线优化器");
     } finally {
       setAiLoading(false);
     }
@@ -458,13 +458,13 @@ export function useLinkEditorForm() {
   async function pickOgImage(file: File | undefined) {
     if (!file) return;
     if (file.size > 10_000_000) {
-      toast.error("Image is too large (max ~10MB)");
+      toast.error("图片过大（最大约 10MB）");
       return;
     }
     try {
       setOgImage(await brandUpload(await compressUpload(file)));
     } catch {
-      toast.error("Couldn't read that image");
+      toast.error("无法读取该图片");
     }
   }
 
@@ -499,39 +499,39 @@ export function useLinkEditorForm() {
     e.preventDefault();
     if (submittingRef.current) return; // a save is already in flight
     if (!destValid) {
-      toast.error("Enter a valid http(s) destination URL");
+      toast.error("请输入有效的 http(s) 目标链接");
       return;
     }
     for (const [label, v] of [
       ["iOS", iosUrl],
       ["Android", androidUrl],
-      ["Desktop", desktopUrl],
+      ["桌面端", desktopUrl],
     ] as const) {
       if (v.trim() && !isHttpUrl(v)) {
-        toast.error(`${label} deep link must be a valid http(s) URL`);
+        toast.error(`${label}深链必须是有效的 http(s) 链接`);
         return;
       }
     }
     if (passwordOn && !password.trim() && !(isEdit && link?.hasPassword)) {
-      toast.error("Enter a password, or turn off password protection");
+      toast.error("请输入密码，或关闭密码保护");
       return;
     }
     const aliasTrim = alias.trim();
     if (isEdit && !aliasTrim) {
-      toast.error("The back-half can’t be empty");
+      toast.error("后缀不能为空");
       return;
     }
     if (aliasTrim && !/^[a-zA-Z0-9_-]{3,32}$/.test(aliasTrim)) {
-      toast.error("Back-half: 3–32 characters — letters, numbers, - or _");
+      toast.error("后缀：3–32 个字符——字母、数字、- 或 _");
       return;
     }
     if (slugStatus === "taken" || slugStatus === "reserved") {
-      toast.error("That back-half isn’t available — try another");
+      toast.error("该后缀不可用——请换一个");
       return;
     }
     // Don't save against an unresolved availability check.
     if (slugStatus === "checking") {
-      toast.error("Hold on — still checking that back-half");
+      toast.error("请稍候——正在检查该后缀");
       return;
     }
     // Fold a typed-but-not-committed tag into the set being saved.
@@ -561,7 +561,7 @@ export function useLinkEditorForm() {
           patch.tags = effectiveTags;
         Object.assign(patch, passwordField()); // already only set when changed
         if (Object.keys(patch).length === 0) {
-          toast.success("No changes to save");
+          toast.success("没有需要保存的更改");
           return;
         }
         const { link: updated } = await api.patch<{ link: LinkDTO }>(
@@ -572,7 +572,7 @@ export function useLinkEditorForm() {
         setLink(updated);
         setIsActive(updated.isActive);
         loadAliases(); // a back-half change may have added to the history
-        toast.success("Changes saved");
+        toast.success("更改已保存");
       } else {
         const { link: created } = await api.post<{ link: LinkDTO }>("/links", {
           destination,

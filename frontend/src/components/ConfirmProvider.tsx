@@ -51,13 +51,13 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => settle(false)}>
-              {state?.opts.cancelLabel ?? "Cancel"}
+              {state?.opts.cancelLabel ?? "取消"}
             </Button>
             <Button
               variant={state?.opts.destructive ? "destructive" : "default"}
               onClick={() => settle(true)}
             >
-              {state?.opts.confirmLabel ?? "Confirm"}
+              {state?.opts.confirmLabel ?? "确认"}
             </Button>
           </DialogFooter>
         </DialogContent>

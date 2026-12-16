@@ -43,7 +43,7 @@ export function QrPage() {
   if (notFound) {
     return (
       <div className="py-16 text-center">
-        <p className="text-muted-foreground">Link not found.</p>
+        <p className="text-muted-foreground">未找到该短链。</p>
         <Button asChild variant="outline" className="mt-4">
           <RouterLink to="/dashboard">返回控制台</RouterLink>
         </Button>

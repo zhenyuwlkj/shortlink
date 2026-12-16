@@ -25,7 +25,7 @@ export function CopyButton({
       toast.success("已复制到剪贴板");
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error("Couldn't copy to clipboard");
+      toast.error("复制到剪贴板失败");
     }
   }
 
@@ -35,13 +35,13 @@ export function CopyButton({
       variant={variant}
       size={label ? "default" : size}
       onClick={copy}
-      aria-label={label ? undefined : "Copy"}
+      aria-label={label ? undefined : "复制"}
       {...props}
     >
       {copied ? <Check className="text-emerald-500" /> : <Copy />}
-      {label ? (copied ? "Copied" : label) : null}
+      {label ? (copied ? "已复制" : label) : null}
     </Button>
   );
   // Icon-only copy buttons get a tooltip so they're understandable.
-  return label ? btn : <Hint label="Copy">{btn}</Hint>;
+  return label ? btn : <Hint label="复制">{btn}</Hint>;
 }

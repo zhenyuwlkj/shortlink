@@ -86,7 +86,7 @@ export function previewHtml(
   // out of the inline script. Escape `<`/`>` in the JS string literal (CSP also
   // blocks inline-script execution in prod, but this stops the markup breakout).
   const destJs = JSON.stringify(destination).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">${m.join("")}<meta http-equiv="refresh" content="0;url=${dest}"></head><body><a href="${dest}">Continue</a><script>location.replace(${destJs})</script></body></html>`;
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">${m.join("")}<meta http-equiv="refresh" content="0;url=${dest}"></head><body><a href="${dest}">继续前往</a><script>location.replace(${destJs})</script></body></html>`;
 }
 
 // Common named HTML entities found in <title>/<meta> text. Numeric ones

@@ -152,7 +152,7 @@ export function ColorPicker({
         </DialogHeader>
         <PickerBody value={value} onChange={onChange} presets={presets} />
         <Button className="w-full" onClick={() => setOpen(false)}>
-          Done
+          完成
         </Button>
       </DialogContent>
     </Dialog>

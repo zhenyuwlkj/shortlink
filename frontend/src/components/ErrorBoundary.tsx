@@ -52,10 +52,10 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
         <h1 className="text-lg font-semibold">出错了</h1>
         <p className="max-w-sm text-sm text-muted-foreground">
-          The page hit an unexpected error. Reloading usually fixes it.
+          页面遇到了意外错误，重新加载通常可以解决。
         </p>
         <div className="flex gap-2">
-          <Button onClick={() => window.location.reload()}>Reload</Button>
+          <Button onClick={() => window.location.reload()}>重新加载</Button>
           <Button variant="outline" onClick={this.reset}>
             返回首页
           </Button>

@@ -38,13 +38,13 @@ export function ClickLoggingCard({
 
   return (
     <SettingsCard
-      title="Click logging"
-      description="How clicks are recorded. Raw stores one row per click (exact, with unique visitors + live feed). Rollup aggregates hourly counts via a Durable Object to stay under D1 write limits at very high traffic — but drops unique counts, the live feed, and sub-hour detail. D1 only."
+      title="点击日志"
+      description="点击的记录方式。原始模式每次点击存一行（精确，含独立访客与实时动态）。汇总模式通过 Durable Object 按小时聚合计数，以便在极高流量下不超 D1 写入上限——但会舍弃独立访客数、实时动态与小时内明细。仅适用于 D1。"
       loading={false}
     >
       <label className="flex cursor-pointer items-center justify-between gap-4">
         <span className="text-sm">
-          {rollup ? "Rollup (aggregated) — built for scale" : "Raw (row per click) — default"}
+          {rollup ? "汇总（聚合）——为规模而生" : "原始（每次点击一行）——默认"}
         </span>
         {loading || !settings ? (
           <Skeleton className="h-5 w-9 rounded-full" />
@@ -53,10 +53,7 @@ export function ClickLoggingCard({
         )}
       </label>
       <p className="mt-3 text-xs text-muted-foreground">
-        Switching modes doesn’t merge history — dashboards show whichever store is
-        active, so pick this <span className="font-medium">before</span> heavy traffic
-        accumulates. Best left on <span className="font-medium">Raw</span> unless you’re
-        approaching D1’s daily write limit.
+        切换模式不会合并历史——仪表盘只显示当前启用的存储，因此请在流量大量累积<span className="font-medium">之前</span>选定。除非接近 D1 每日写入上限，否则建议保持<span className="font-medium">原始</span>模式。
       </p>
     </SettingsCard>
   );

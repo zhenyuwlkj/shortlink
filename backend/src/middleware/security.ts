@@ -74,7 +74,7 @@ export const requireSameOrigin = createMiddleware<AppEnv>(async (c, next) => {
   if (unsafe) {
     const origin = c.req.header("origin");
     if (origin && origin !== new URL(c.req.url).origin) {
-      return c.json({ error: "Cross-origin request blocked" }, 403);
+      return c.json({ error: "已拦截跨站请求" }, 403);
     }
   }
   await next();

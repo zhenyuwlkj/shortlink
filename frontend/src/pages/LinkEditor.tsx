@@ -115,11 +115,11 @@ export function LinkEditor() {
         <div className="mt-3 flex items-start gap-3">
           <div className="flex-1">
             <h1 className="text-xl font-semibold tracking-tight">
-              {isEdit ? "Edit branded link" : "创建品牌短链与二维码"}
+              {isEdit ? "编辑品牌短链" : "创建品牌短链与二维码"}
             </h1>
             <p className="hidden text-sm text-muted-foreground sm:block">
               {isEdit
-                ? "Update where it points and how it’s shared."
+                ? "更新它的指向与分享方式。"
                 : "一条短链，集活动追踪、设备路由与社交卡片于一体。"}
             </p>
           </div>
@@ -154,7 +154,7 @@ export function LinkEditor() {
             </div>
             {destination.trim() && !destValid ? (
               <p className="text-xs text-amber-600">
-                Enter a valid link, e.g. example.com — we’ll add https:// for you.
+                请输入有效链接，例如 example.com——我们会自动为你补上 https://。
               </p>
             ) : (
               <p className="text-xs text-muted-foreground">
@@ -184,7 +184,7 @@ export function LinkEditor() {
                         <button
                           type="button"
                           className="flex max-w-[45%] shrink-0 items-center gap-1 whitespace-nowrap rounded-l-md py-2 pl-3 text-muted-foreground hover:text-foreground"
-                          title="Choose a domain"
+                          title="选择域名"
                         >
                           <span className="truncate">{selectedHost}</span>
                           <ChevronDown className="size-3 shrink-0 opacity-60" />
@@ -193,7 +193,7 @@ export function LinkEditor() {
                       <DropdownMenuContent align="start" className="max-w-[16rem]">
                         <DropdownMenuItem onClick={() => setDomainId(null)}>
                           <span className="flex-1 truncate">{shortHost}</span>
-                          <span className="ml-2 text-xs text-muted-foreground">default</span>
+                          <span className="ml-2 text-xs text-muted-foreground">默认</span>
                           {domainId === null && <Check className="ml-1 size-3.5" />}
                         </DropdownMenuItem>
                         {domains.map((d) => (
@@ -213,7 +213,7 @@ export function LinkEditor() {
                   <input
                     id="alias"
                     className="h-full w-full min-w-0 bg-transparent px-1 text-base outline-none md:text-sm"
-                    placeholder="my-link"
+                    placeholder="例如 my-link"
                     value={alias}
                     onChange={(e) => {
                       setAlias(e.target.value);
@@ -248,9 +248,9 @@ export function LinkEditor() {
                       const disabled = o.needsSource && !hasSlugSource;
                       const desc =
                         o.kind === "shortest"
-                          ? `Shortest random — ${shortLen} characters`
+                          ? `最短随机——${shortLen} 个字符`
                           : o.kind === "random"
-                            ? `Longer random — ${longLen} characters`
+                            ? `较长随机——${longLen} 个字符`
                             : o.desc;
                       return (
                         <DropdownMenuItem
@@ -261,7 +261,7 @@ export function LinkEditor() {
                         >
                           <span className="text-sm font-medium">{o.label}</span>
                           <span className="text-xs text-muted-foreground">
-                            {disabled ? "Enter a destination first" : desc}
+                            {disabled ? "请先输入目标链接" : desc}
                           </span>
                         </DropdownMenuItem>
                       );
@@ -271,33 +271,31 @@ export function LinkEditor() {
               </div>
               {alias.trim() && !/^[a-zA-Z0-9_-]{3,32}$/.test(alias.trim()) ? (
                 <p className="text-[11px] text-amber-600">
-                  3–32 characters: letters, numbers, - or _
+                  3–32 个字符：字母、数字、- 或 _
                 </p>
               ) : slugStatus === "checking" ? (
-                <p className="text-[11px] text-muted-foreground">Checking availability…</p>
+                <p className="text-[11px] text-muted-foreground">正在检查是否可用…</p>
               ) : slugStatus === "taken" ? (
-                <p className="text-[11px] text-red-600">That back-half is taken — try another.</p>
+                <p className="text-[11px] text-red-600">该后缀已被占用——请换一个。</p>
               ) : slugStatus === "reserved" ? (
-                <p className="text-[11px] text-red-600">That back-half is reserved.</p>
+                <p className="text-[11px] text-red-600">该后缀为保留字。</p>
               ) : slugStatus === "available" ? (
                 <p className="flex items-center gap-1 text-[11px] text-emerald-600">
-                  <Check className="size-3" /> Available
+                  <Check className="size-3" /> 可用
                 </p>
               ) : slugStrategy ? (
-                <p className="text-[11px] text-muted-foreground">{slugStrategy} back-half</p>
+                <p className="text-[11px] text-muted-foreground">{slugStrategy}后缀</p>
               ) : null}
               {isEdit && (
                 <p className="text-[11px] text-muted-foreground">
-                  Changing the back-half or domain keeps the old short link working — it
-                  still redirects here.
+                  更改后缀或域名后，旧短链仍可使用——仍会跳转到这里。
                 </p>
               )}
               {isEdit && aliases.length > 0 && (
                 <details className="group pt-0.5">
                   <summary className="flex cursor-pointer list-none items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground">
                     <ChevronRight className="size-3 transition-transform group-open:rotate-90" />
-                    {aliases.length} previous back-half{aliases.length > 1 ? "es" : ""} ·
-                    still redirect here
+                    {aliases.length} 个旧后缀 · 仍会跳转到这里
                   </summary>
                   <ul className="mt-1 divide-y rounded-md border">
                     {aliases.map((a) => (
@@ -311,8 +309,7 @@ export function LinkEditor() {
             {!isEdit && selected && (
               <p className="text-[11px] text-muted-foreground">
                 保存到{" "}
-                <span className="font-medium text-foreground/70">{selected.name}</span> —
-                switch projects on the dashboard.
+                <span className="font-medium text-foreground/70">{selected.name}</span>——可在仪表盘切换项目。
               </p>
             )}
 
@@ -329,7 +326,7 @@ export function LinkEditor() {
                     {t}
                     <button
                       type="button"
-                      aria-label={`Remove ${t}`}
+                      aria-label={`移除标签 ${t}`}
                       onClick={() => setTags(tags.filter((x) => x !== t))}
                       className="text-muted-foreground hover:text-foreground"
                     >
@@ -350,7 +347,7 @@ export function LinkEditor() {
                     }
                   }}
                   onBlur={commitPendingTag}
-                  placeholder={tags.length ? "" : "marketing, q1-campaign…"}
+                  placeholder={tags.length ? "" : "例如 marketing, q1-campaign…"}
                   className="min-w-[8ch] flex-1 bg-transparent outline-none"
                 />
               </div>
@@ -392,7 +389,7 @@ export function LinkEditor() {
                 <span>
                   <span className="block text-sm font-medium">启用中</span>
                   <span className="block text-xs text-muted-foreground">
-                    Inactive links stop redirecting.
+                    停用后短链将不再跳转。
                   </span>
                 </span>
                 <Switch checked={isActive} onCheckedChange={setIsActive} />

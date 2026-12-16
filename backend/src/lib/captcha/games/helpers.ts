@@ -19,14 +19,14 @@ export const SHAPES: readonly ShapeKind[] = [
 ];
 
 export const SHAPE_NAME: Record<ShapeKind, string> = {
-  circle: "circle",
-  square: "square",
-  triangle: "triangle",
-  hexagon: "hexagon",
-  star: "star",
-  heart: "heart",
-  diamond: "diamond",
-  plus: "plus",
+  circle: "圆形",
+  square: "正方形",
+  triangle: "三角形",
+  hexagon: "六边形",
+  star: "星形",
+  heart: "心形",
+  diamond: "菱形",
+  plus: "十字形",
 };
 
 const round2 = (v: number) => Math.round(v * 100) / 100;

@@ -66,7 +66,7 @@ function extractError(body: unknown, status: number): string {
       }
     }
   }
-  return `Request failed (${status})`;
+  return `请求失败（${status}）`;
 }
 
 export const api = {

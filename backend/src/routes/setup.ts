@@ -39,7 +39,7 @@ setup.post("/", zValidator("json", setupSchema), async (c) => {
   const expected = c.env.SETUP_TOKEN;
   if (!expected || expected.length < MIN_SETUP_TOKEN_LEN) {
     // Missing or weak token → refuse rather than accept a guessable secret.
-    return c.json({ error: "Setup is not configured on the server" }, 503);
+    return c.json({ error: "服务器尚未配置初始化" }, 503);
   }
 
   if (
@@ -50,12 +50,12 @@ setup.post("/", zValidator("json", setupSchema), async (c) => {
       SETUP_WINDOW_SEC,
     )
   ) {
-    return c.json({ error: "Too many attempts — please try again later" }, 429);
+    return c.json({ error: "尝试次数过多，请稍后再试" }, 429);
   }
 
   const input = c.req.valid("json");
   if (!(await tokenMatches(input.token, expected))) {
-    return c.json({ error: "Invalid setup token" }, 403);
+    return c.json({ error: "初始化令牌无效" }, 403);
   }
 
   const passwordHash = await hashPassword(input.password, c.env.SESSION_SECRET, pbkdf2Iterations(c.env));
@@ -103,7 +103,7 @@ setup.post("/", zValidator("json", setupSchema), async (c) => {
     return c.json({ user: dto }, 201);
   } catch (e) {
     if (e instanceof SetupAlreadyDone) {
-      return c.json({ error: "Setup has already been completed" }, 409);
+      return c.json({ error: "初始化已完成" }, 409);
     }
     throw e;
   }

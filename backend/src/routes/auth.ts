@@ -90,19 +90,19 @@ auth.post("/register", zValidator("json", registerSchema), async (c) => {
   const { users } = schema;
   const map = await getAllSettings(db, schema);
   if (await authThrottled(c, map)) {
-    return c.json({ error: "Too many attempts — please try again later" }, 429, {
+    return c.json({ error: "尝试次数过多，请稍后再试" }, 429, {
       "Retry-After": String(AUTH_WINDOW_SEC),
     });
   }
   if (map[SETTING_KEYS.registration] !== true) {
-    return c.json({ error: "Registration is currently closed" }, 403);
+    return c.json({ error: "目前已关闭注册" }, 403);
   }
 
   const body = c.req.valid("json");
   const { email, password } = body;
 
   if (!(await verifyHumanity(c, map, body, "register"))) {
-    return c.json({ error: "Verification failed — please try again" }, 403);
+    return c.json({ error: "验证失败，请重试" }, 403);
   }
 
   const { deletedAccounts } = schema;
@@ -122,7 +122,7 @@ auth.post("/register", zValidator("json", registerSchema), async (c) => {
     (tombstone[0] && isEmailBlocked(tombstone[0].deletedAt, map))
   ) {
     await hashPassword(password, c.env.SESSION_SECRET, pbkdf2Iterations(c.env)); // equalize timing
-    return c.json({ error: "Unable to register with those details" }, 409);
+    return c.json({ error: "无法使用这些信息注册" }, 409);
   }
 
   const passwordHash = await hashPassword(password, c.env.SESSION_SECRET, pbkdf2Iterations(c.env));
@@ -142,7 +142,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
   const { users } = c.var.schema;
   const map = await getAllSettings(db, c.var.schema);
   if (await authThrottled(c, map)) {
-    return c.json({ error: "Too many attempts — please try again later" }, 429, {
+    return c.json({ error: "尝试次数过多，请稍后再试" }, 429, {
       "Retry-After": String(AUTH_WINDOW_SEC),
     });
   }
@@ -150,7 +150,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
   const { email, password } = body;
 
   if (!(await verifyHumanity(c, map, body, "login"))) {
-    return c.json({ error: "Verification failed — please try again" }, 403);
+    return c.json({ error: "验证失败，请重试" }, 403);
   }
 
   const rows = await db
@@ -169,7 +169,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
   if (!user) {
     // Burn equivalent time so unknown accounts aren't distinguishable.
     await hashPassword(password, c.env.SESSION_SECRET, pbkdf2Iterations(c.env));
-    return c.json({ error: "Invalid email or password" }, 401);
+    return c.json({ error: "邮箱或密码不正确" }, 401);
   }
 
   // Failed-login throttle that survives IP rotation: caps attempts per account
@@ -182,7 +182,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
     (await counterGet(c.env, acctKey, true)) >= ACCT_FAIL_LIMIT ||
     (await counterGet(c.env, pairKey, true)) >= PAIR_FAIL_LIMIT
   ) {
-    return c.json({ error: "Too many attempts — please try again later" }, 429, {
+    return c.json({ error: "尝试次数过多，请稍后再试" }, 429, {
       "Retry-After": String(AUTH_WINDOW_SEC),
     });
   }
@@ -194,7 +194,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
     // Count the failure against both buckets (DO-only).
     await counterBump(c.env, acctKey, AUTH_WINDOW_SEC, true);
     await counterBump(c.env, pairKey, AUTH_WINDOW_SEC, true);
-    return c.json({ error: "Invalid email or password" }, 401);
+    return c.json({ error: "邮箱或密码不正确" }, 401);
   }
 
   // Upgrade a legacy / lower-cost hash to the current peppered scheme on a

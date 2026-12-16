@@ -23,8 +23,8 @@ export function LimitsCard({
 }) {
   return (
     <SettingsCard
-      title="Limits & safety"
-      description="Guardrails applied when members create links."
+      title="限制与安全"
+      description="成员创建短链时适用的护栏。"
       loading={loading}
     >
       {settings && <LimitsForm initial={settings} patch={patch} />}
@@ -73,7 +73,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
         clicksRetentionDays: Math.max(0, Math.floor(clicksRetentionDays) || 0),
         exportMaxRows: Math.max(0, Math.floor(exportMaxRows) || 0),
       });
-      toast.success("Limits saved");
+      toast.success("限制设置已保存");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     } finally {
@@ -85,8 +85,8 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
     <form onSubmit={save} className="space-y-4">
       <div className="space-y-2">
         <Label htmlFor="blocked">
-          Blocked destination domains{" "}
-          <span className="font-normal text-muted-foreground">(one per line)</span>
+          被屏蔽的目标域名{" "}
+          <span className="font-normal text-muted-foreground">（每行一个）</span>
         </Label>
         <textarea
           id="blocked"
@@ -97,13 +97,13 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
           className="w-full rounded-lg border bg-transparent px-3 py-2 font-mono text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
         <p className="text-xs text-muted-foreground">
-          Links pointing to these domains (or their subdomains) are rejected.
+          指向这些域名（或其子域名）的短链将被拒绝。
         </p>
       </div>
       <div className="space-y-2">
         <Label htmlFor="reserved">
-          Reserved aliases{" "}
-          <span className="font-normal text-muted-foreground">(one per line)</span>
+          保留后缀{" "}
+          <span className="font-normal text-muted-foreground">（每行一个）</span>
         </Label>
         <textarea
           id="reserved"
@@ -116,8 +116,8 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
       </div>
       <div className="space-y-2">
         <Label htmlFor="maxLinks">
-          Max links per member{" "}
-          <span className="font-normal text-muted-foreground">(0 = unlimited)</span>
+          每位成员的短链上限{" "}
+          <span className="font-normal text-muted-foreground">（0 = 无上限）</span>
         </Label>
         <Input
           id="maxLinks"
@@ -130,7 +130,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
       </div>
       <div className="space-y-2">
         <Label htmlFor="slugLength">
-          Random back-half length{" "}
+          随机后缀长度{" "}
           <span className="font-normal text-muted-foreground">(3–32)</span>
         </Label>
         <Input
@@ -143,19 +143,18 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
           className="max-w-[12rem]"
         />
         <p className="text-[11px] text-muted-foreground">
-          Used for auto-generated links (no custom back-half), imports and the
-          editor’s “Shortest” suggestion.
+          用于自动生成的短链（无自定义后缀）、导入，以及编辑器的“最短随机”建议。
         </p>
       </div>
 
       <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
         <p className="text-sm font-medium">滥用限制</p>
         <p className="-mt-2 text-xs text-muted-foreground">
-          Guardrails against spam and brute force. 0 turns a limit off.
+          防垃圾与暴力破解的护栏。0 表示关闭该限制。
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="maxAliases">Back-half changes per link</Label>
+            <Label htmlFor="maxAliases">每条短链的后缀更改次数</Label>
             <Input
               id="maxAliases"
               type="number"
@@ -164,8 +163,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
               onChange={(e) => setMaxAliases(Number(e.target.value))}
             />
             <p className="text-[11px] text-muted-foreground">
-              Old back-halves keep working; this caps how many times one link
-              can change.
+              旧后缀仍可使用；此项限制一条短链可更改的次数。
             </p>
           </div>
           <div className="space-y-1.5">
@@ -179,7 +177,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="authRate">Login attempts / 15 min / IP</Label>
+            <Label htmlFor="authRate">每 IP 每 15 分钟登录尝试数</Label>
             <Input
               id="authRate"
               type="number"
@@ -189,7 +187,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="createRate">New links / hour / member</Label>
+            <Label htmlFor="createRate">每位成员每小时新建短链数</Label>
             <Input
               id="createRate"
               type="number"
@@ -199,7 +197,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="holdDays">Closed-account hold (days)</Label>
+            <Label htmlFor="holdDays">已关闭账号保留期（天）</Label>
             <Input
               id="holdDays"
               type="number"
@@ -208,11 +206,11 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
               onChange={(e) => setAccountHoldDays(Number(e.target.value))}
             />
             <p className="text-[11px] text-muted-foreground">
-              Deleted accounts are kept (disabled) this long before being purged.
+              已删除账号会保留（停用）这么久，之后才清除。
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="blockDays">Email re-signup block (days)</Label>
+            <Label htmlFor="blockDays">邮箱重新注册屏蔽期（天）</Label>
             <Input
               id="blockDays"
               type="number"
@@ -221,11 +219,11 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
               onChange={(e) => setEmailBlockDays(Number(e.target.value))}
             />
             <p className="text-[11px] text-muted-foreground">
-              Extra days after the purge before that email can register again.
+              清除后还需等待的天数，之后该邮箱才能再次注册。
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="clicksRetention">Click history retention (days)</Label>
+            <Label htmlFor="clicksRetention">点击历史保留期（天）</Label>
             <Input
               id="clicksRetention"
               type="number"
@@ -235,8 +233,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
               onChange={(e) => setClicksRetentionDays(Number(e.target.value))}
             />
             <p className="text-[11px] text-muted-foreground">
-              Purge raw click rows older than this (0 = keep forever). Per-link
-              totals are kept regardless; only old breakdowns/timeline are trimmed.
+              清除早于此天数的原始点击记录（0 = 永久保留）。每条短链的总数始终保留；仅裁剪旧的明细与时间线。
             </p>
           </div>
           <div className="space-y-1.5">
@@ -250,8 +247,7 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
               onChange={(e) => setExportMaxRows(Number(e.target.value))}
             />
             <p className="text-[11px] text-muted-foreground">
-              Max rows one CSV export returns (0 = disable export). The 10,000
-              default fits the Workers free CPU budget; raise it only on a paid plan.
+              单次 CSV 导出返回的最大行数（0 = 禁用导出）。默认 10,000 适配 Workers 免费 CPU 额度；仅在付费计划下才调高。
             </p>
           </div>
         </div>
@@ -262,20 +258,20 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
           <div>
             <p className="text-sm font-medium">公开 API</p>
             <p className="text-xs text-muted-foreground">
-              Programmatic access with bearer API keys (/api/v1).
+              使用 Bearer 令牌密钥进行编程访问（/api/v1）。
             </p>
           </div>
           <Switch
             checked={apiEnabled}
             onCheckedChange={setApiEnabled}
-            aria-label="Enable the public API"
+            aria-label="启用公开 API"
           />
         </div>
         {apiEnabled && (
           <>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="apiRate">Requests / minute / key</Label>
+                <Label htmlFor="apiRate">每把密钥每分钟请求数</Label>
                 <Input
                   id="apiRate"
                   type="number"
@@ -299,13 +295,13 @@ function LimitsForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
               <div>
                 <p className="text-sm font-medium">MCP 服务器</p>
                 <p className="text-xs text-muted-foreground">
-                  Lets AI agents (Claude, etc.) manage links at /mcp using API keys.
+                  让 AI 智能体（Claude 等）使用 API 密钥在 /mcp 管理短链。
                 </p>
               </div>
               <Switch
                 checked={mcpEnabled}
                 onCheckedChange={setMcpEnabled}
-                aria-label="Enable the MCP server"
+                aria-label="启用 MCP 服务器"
               />
             </div>
           </>

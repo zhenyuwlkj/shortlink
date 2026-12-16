@@ -110,9 +110,9 @@ export function QrLinkPage() {
 
         {status === "notfound" && (
           <div className="flex aspect-square flex-col items-center justify-center gap-3 text-center">
-            <p className="text-sm font-medium">This link isn’t available</p>
+            <p className="text-sm font-medium">此短链不可用</p>
             <p className="text-xs text-muted-foreground">
-              It may have been removed, paused, or expired.
+              它可能已被移除、暂停或过期。
             </p>
             <Button asChild variant="outline" size="sm" className="mt-1">
               <Link to="/">返回首页</Link>
@@ -124,7 +124,7 @@ export function QrLinkPage() {
           <div className="space-y-5">
             <div className="mx-auto aspect-square w-full max-w-[260px] overflow-hidden rounded-xl">
               {svg ? (
-                <img src={svgDataUrl(svg)} alt={`QR code for ${data.shortUrl}`} className="size-full" />
+                <img src={svgDataUrl(svg)} alt={`${data.shortUrl} 的二维码`} className="size-full" />
               ) : (
                 <div className="flex size-full items-center justify-center text-muted-foreground">
                   <Loader2 className="size-6 animate-spin" />
@@ -133,7 +133,7 @@ export function QrLinkPage() {
             </div>
 
             <p className="text-center text-xs text-muted-foreground">
-              Scan with your phone camera to open
+              用手机相机扫码打开
             </p>
 
             <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2">
@@ -178,7 +178,7 @@ export function QrLinkPage() {
               ) : (
                 <Copy className="size-3.5" />
               )}
-              Copy direct image link
+              复制图片直链
             </button>
 
             <a
@@ -187,14 +187,14 @@ export function QrLinkPage() {
               rel="noreferrer"
               className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
-              Open link <ExternalLink className="size-3.5" />
+              打开短链 <ExternalLink className="size-3.5" />
             </a>
           </div>
         )}
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Powered by <span className="font-medium text-foreground/70">{config.appName}</span>
+        由 <span className="font-medium text-foreground/70">{config.appName}</span> 提供支持
       </p>
     </div>
   );

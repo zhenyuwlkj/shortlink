@@ -60,23 +60,23 @@ export function AdminOverview() {
     api
       .get<AdminOverviewDTO>("/admin/overview")
       .then(setData)
-      .catch(() => toast.error("Couldn't load the overview"))
+      .catch(() => toast.error("加载概览失败"))
       .finally(() => setLoading(false));
   }, []);
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat icon={<Link2 className="size-5" />} label="Links" value={data?.totals.links} sub={data ? `${formatNumber(data.totals.activeLinks)} active` : undefined} loading={loading} />
+        <Stat icon={<Link2 className="size-5" />} label="短链" value={data?.totals.links} sub={data ? `${formatNumber(data.totals.activeLinks)} 条启用中` : undefined} loading={loading} />
         <Stat icon={<MousePointerClick className="size-5" />} label="总点击量" value={data?.totals.clicks} loading={loading} />
-        <Stat icon={<ToggleLeft className="size-5" />} label="Clicks (7d)" value={data?.clicks7d} sub={data ? `${formatNumber(data.newLinks7d)} new links` : undefined} loading={loading} />
-        <Stat icon={<Users className="size-5" />} label="Members" value={data?.totals.users} loading={loading} />
+        <Stat icon={<ToggleLeft className="size-5" />} label="点击量（7 天）" value={data?.clicks7d} sub={data ? `新增 ${formatNumber(data.newLinks7d)} 条短链` : undefined} loading={loading} />
+        <Stat icon={<Users className="size-5" />} label="成员" value={data?.totals.users} loading={loading} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Clicks · last 7 days</CardTitle>
+            <CardTitle className="text-base">点击量 · 最近 7 天</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -95,12 +95,12 @@ export function AdminOverview() {
                     <XAxis dataKey="day" tickFormatter={(d: string) => d.slice(5)} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickLine={false} axisLine={false} />
                     <YAxis allowDecimals={false} width={36} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickLine={false} axisLine={false} />
                     <Tooltip cursor={{ stroke: "var(--border)" }} contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} />
-                    <Area type="monotone" dataKey="count" name="Clicks" stroke={BRAND} strokeWidth={2} fill="url(#ovFill)" />
+                    <Area type="monotone" dataKey="count" name="点击量" stroke={BRAND} strokeWidth={2} fill="url(#ovFill)" />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
             ) : (
-              <p className="py-16 text-center text-sm text-muted-foreground">No clicks yet.</p>
+              <p className="py-16 text-center text-sm text-muted-foreground">暂无点击。</p>
             )}
           </CardContent>
         </Card>
@@ -123,7 +123,7 @@ export function AdminOverview() {
                 </div>
               ))
             ) : (
-              <p className="py-8 text-center text-sm text-muted-foreground">No links yet.</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">暂无短链。</p>
             )}
           </CardContent>
         </Card>
@@ -131,7 +131,7 @@ export function AdminOverview() {
 
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Database className="size-4" />
-        Database:
+        数据库：
         {loading || !data ? (
           <Skeleton className="h-5 w-20" />
         ) : (

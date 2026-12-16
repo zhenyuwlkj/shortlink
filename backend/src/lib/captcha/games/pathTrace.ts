@@ -68,7 +68,7 @@ export const pathTrace: GamePlugin = {
     const secret: Secret = { order: dots.map((d) => d.id) };
     return {
       type: "path-trace",
-      prompt: "Drag through the dots in order",
+      prompt: "按顺序拖过所有圆点",
       payload,
       secret,
     };

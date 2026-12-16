@@ -98,7 +98,7 @@ export function PathTraceGame({ game, rec, disabled, onAnswer, tolerance }: Game
           <HitArea
             key={o.id}
             obj={o}
-            label={`dot ${o.label ?? ""} of ${ordered.length}`}
+            label={`第 ${o.label ?? ""} 个圆点，共 ${ordered.length} 个`}
             disabled={disabled}
             focused={focusedId === o.id}
             onFocusChange={(f) => setFocusedId(f ? o.id : null)}

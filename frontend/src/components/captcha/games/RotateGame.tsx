@@ -46,7 +46,7 @@ export function RotateGame({ game, rec, disabled, onAnswer, tolerance }: GamePro
       <svg
         {...surfaceProps}
         role="slider"
-        aria-label="Turn the arrow to point at the dot"
+        aria-label="转动箭头，使其指向圆点"
         aria-valuemin={0}
         aria-valuemax={360}
         aria-valuenow={Math.round(((angle % 360) + 360) % 360)}

@@ -41,24 +41,24 @@ const RANGE_ENUM = ["24h", "7d", "30d", "90d", "all"];
 const LINK_REF = {
   type: "string",
   description:
-    'The link — accepts its id, its slug (e.g. "promo"), or the full short URL (e.g. "https://go.brand.com/promo")',
+    '短链——可传其 id、后缀 slug（例如 "promo"），或完整短链 URL（例如 "https://go.brand.com/promo"）',
 };
 
 const EXPIRES_IN = {
   type: "string",
   description:
-    'Relative expiry like "30m", "12h", "7d", "4w" (minutes/hours/days/weeks). Alternative to expiresAt.',
+    '相对过期时间，例如 "30m"、"12h"、"7d"、"4w"（分钟/小时/天/周），可替代 expiresAt。',
 };
 
 const GEO_RULES = {
   type: "array",
   description:
-    "Per-country redirect overrides; country = ISO-3166 alpha-2 (e.g. TH, US). A matching visitor's country takes precedence over the per-OS targets and destination. Replaces the whole set; max 20.",
+    "按国家/地区跳转的覆盖规则；country 为 ISO-3166 alpha-2 代码（例如 TH、US）。访客所在国家/地区命中时，优先于按操作系统分流的目标和默认目标地址。传入后将替换整组规则，最多 20 条。",
   items: {
     type: "object",
     properties: {
-      country: { type: "string", description: "ISO-3166 alpha-2 code" },
-      url: { type: "string", description: "Destination for that country" },
+      country: { type: "string", description: "ISO-3166 alpha-2 代码" },
+      url: { type: "string", description: "该国家/地区的目标地址" },
     },
     required: ["country", "url"],
   },
@@ -92,152 +92,152 @@ const annotate = (
 const TOOLS: ToolDef[] = [
   {
     name: "get_overview",
-    title: "Account overview",
+    title: "账户概览",
     description:
-      "Snapshot of the account: projects (with link counts), usable custom domains, and the most recent links. A good first call to get oriented.",
+      "账户概览：项目（含短链数量）、可用的自定义域名和最近的短链。建议先调用它了解情况。",
     inputSchema: { type: "object", properties: {} },
-    annotations: annotate("Account overview", { readOnly: true, idempotent: true }),
+    annotations: annotate("账户概览", { readOnly: true, idempotent: true }),
   },
   {
     name: "create_link",
-    title: "Create link",
+    title: "创建短链",
     description:
-      "Create a short link; returns it with its final shortUrl and ready-to-use QR URLs. " +
-      "Omit `slug` for a random back-half. `domain` must be one of the account's verified custom domains (see list_domains); omit for the default host.",
+      "创建一条短链，返回短链及其最终 shortUrl 和可直接使用的二维码 URL。" +
+      "不传 `slug` 则随机生成后缀。`domain` 必须是账户中已验证的自定义域名（见 list_domains），不传则使用默认域名。",
     inputSchema: {
       type: "object",
       properties: {
-        destination: { type: "string", description: "The http(s) URL to shorten" },
-        slug: { type: "string", description: "Custom back-half (3–32 chars: letters, numbers, - or _)" },
-        domain: { type: "string", description: "Custom domain hostname to host the back-half on" },
-        tags: { type: "array", items: { type: "string" }, description: "Labels for organising (max 20)" },
-        password: { type: "string", description: "Password-protect the link" },
-        expiresAt: { type: "string", description: "ISO 8601 expiry timestamp" },
+        destination: { type: "string", description: "要缩短的 http(s) URL" },
+        slug: { type: "string", description: "自定义后缀（3–32 个字符：字母、数字、- 或 _）" },
+        domain: { type: "string", description: "承载该后缀的自定义域名" },
+        tags: { type: "array", items: { type: "string" }, description: "用于分类的标签（最多 20 个）" },
+        password: { type: "string", description: "为短链设置访问密码" },
+        expiresAt: { type: "string", description: "ISO 8601 格式的过期时间" },
         expiresIn: EXPIRES_IN,
-        iosUrl: { type: "string", description: "iOS visitors go here instead" },
-        androidUrl: { type: "string", description: "Android visitors go here instead" },
-        desktopUrl: { type: "string", description: "Desktop visitors go here instead" },
+        iosUrl: { type: "string", description: "iOS 访客改跳到此地址" },
+        androidUrl: { type: "string", description: "Android 访客改跳到此地址" },
+        desktopUrl: { type: "string", description: "桌面端访客改跳到此地址" },
         geoRules: GEO_RULES,
-        projectId: { type: "string", description: "Project to file the link under (see list_projects)" },
+        projectId: { type: "string", description: "短链所属项目（见 list_projects）" },
       },
       required: ["destination"],
     },
-    annotations: annotate("Create link"),
+    annotations: annotate("创建短链"),
   },
   {
     name: "list_links",
-    title: "List links",
+    title: "短链列表",
     description:
-      "List the account's short links, newest first (20 per page). `q` searches slugs, destinations and tags; `tag` filters exactly; pass `cursor` from a previous result for the next page.",
+      "列出账户的短链，按创建时间从新到旧（每页 20 条）。`q` 搜索后缀、目标地址和标签；`tag` 按标签精确筛选；传入上次结果的 `cursor` 可翻到下一页。",
     inputSchema: {
       type: "object",
       properties: {
-        q: { type: "string", description: "Search text (matches slug, destination and tags)" },
-        tag: { type: "string", description: "Only links carrying exactly this tag" },
-        projectId: { type: "string" },
-        cursor: { type: "string", description: "nextCursor from the previous page" },
+        q: { type: "string", description: "搜索文本（匹配后缀、目标地址和标签）" },
+        tag: { type: "string", description: "只列出带此标签的短链" },
+        projectId: { type: "string", description: "只列出该项目下的短链" },
+        cursor: { type: "string", description: "上一页返回的 nextCursor" },
       },
     },
-    annotations: annotate("List links", { readOnly: true, idempotent: true }),
+    annotations: annotate("短链列表", { readOnly: true, idempotent: true }),
   },
   {
     name: "get_link",
-    title: "Get link",
-    description: "Fetch one link with all its settings and QR URLs.",
+    title: "查看短链",
+    description: "获取一条短链的全部设置和二维码 URL。",
     inputSchema: {
       type: "object",
       properties: { link: LINK_REF },
       required: ["link"],
     },
-    annotations: annotate("Get link", { readOnly: true, idempotent: true }),
+    annotations: annotate("查看短链", { readOnly: true, idempotent: true }),
   },
   {
     name: "update_link",
-    title: "Update link",
+    title: "更新短链",
     description:
-      "Update a link; only provided fields change. Changing `slug`/`domain` keeps the old short URL redirecting (retired to an alias). " +
-      "`tags` replaces the whole set; `addTags`/`removeTags` adjust it incrementally. Set `password` to null to remove protection, `expiresAt` to null to never expire, `isActive` false to pause.",
+      "更新短链，只修改传入的字段。更改 `slug`/`domain` 后，旧短链 URL 仍会跳转（转为别名）。" +
+      "`tags` 会替换整组标签；`addTags`/`removeTags` 用于增删。将 `password` 设为 null 可取消密码保护，`expiresAt` 设为 null 表示永不过期，`isActive` 设为 false 表示暂停。",
     inputSchema: {
       type: "object",
       properties: {
         link: LINK_REF,
-        destination: { type: "string" },
-        slug: { type: "string", description: "New back-half" },
-        domain: { type: ["string", "null"], description: "Custom domain hostname, or null for the default host" },
-        tags: { type: "array", items: { type: "string" }, description: "Replace all tags" },
-        addTags: { type: "array", items: { type: "string" }, description: "Add these tags" },
-        removeTags: { type: "array", items: { type: "string" }, description: "Remove these tags" },
-        isActive: { type: "boolean" },
-        password: { type: ["string", "null"] },
-        expiresAt: { type: ["string", "null"], description: "ISO 8601 expiry, or null to clear" },
+        destination: { type: "string", description: "新的目标地址" },
+        slug: { type: "string", description: "新的短链后缀" },
+        domain: { type: ["string", "null"], description: "自定义域名，设为 null 使用默认域名" },
+        tags: { type: "array", items: { type: "string" }, description: "替换全部标签" },
+        addTags: { type: "array", items: { type: "string" }, description: "添加这些标签" },
+        removeTags: { type: "array", items: { type: "string" }, description: "移除这些标签" },
+        isActive: { type: "boolean", description: "是否启用（false 为暂停）" },
+        password: { type: ["string", "null"], description: "短链访问密码，设为 null 取消保护" },
+        expiresAt: { type: ["string", "null"], description: "ISO 8601 格式的过期时间，设为 null 清除" },
         expiresIn: EXPIRES_IN,
-        iosUrl: { type: ["string", "null"] },
-        androidUrl: { type: ["string", "null"] },
-        desktopUrl: { type: ["string", "null"] },
+        iosUrl: { type: ["string", "null"], description: "iOS 访客改跳地址，设为 null 清除" },
+        androidUrl: { type: ["string", "null"], description: "Android 访客改跳地址，设为 null 清除" },
+        desktopUrl: { type: ["string", "null"], description: "桌面端访客改跳地址，设为 null 清除" },
         geoRules: GEO_RULES,
-        projectId: { type: "string" },
+        projectId: { type: "string", description: "短链所属项目" },
       },
       required: ["link"],
     },
-    annotations: annotate("Update link", { idempotent: true }),
+    annotations: annotate("更新短链", { idempotent: true }),
   },
   {
     name: "delete_link",
-    title: "Delete link",
-    description: "Permanently delete a link and its analytics. This cannot be undone — prefer update_link with isActive=false to pause instead.",
+    title: "删除短链",
+    description: "永久删除短链及其统计数据，此操作不可撤销——如只想暂停，请优先用 update_link 将 isActive 设为 false。",
     inputSchema: {
       type: "object",
       properties: { link: LINK_REF },
       required: ["link"],
     },
-    annotations: annotate("Delete link", { destructive: true, idempotent: true }),
+    annotations: annotate("删除短链", { destructive: true, idempotent: true }),
   },
   {
     name: "get_link_stats",
-    title: "Link analytics",
+    title: "短链统计",
     description:
-      "Analytics for a link: totals, unique visitors, daily timeseries, top countries/referrers/devices/browsers/OS. Bot traffic is already filtered out.",
+      "短链统计：总量、独立访客、每日趋势，以及热门国家/地区、来源、设备、浏览器和操作系统。机器人流量已被过滤。",
     inputSchema: {
       type: "object",
       properties: {
         link: LINK_REF,
-        range: { type: "string", enum: RANGE_ENUM, description: "Time range (default 7d)" },
+        range: { type: "string", enum: RANGE_ENUM, description: "时间范围（默认 7d）" },
       },
       required: ["link"],
     },
-    annotations: annotate("Link analytics", { readOnly: true, idempotent: true }),
+    annotations: annotate("短链统计", { readOnly: true, idempotent: true }),
   },
   {
     name: "get_link_activity",
-    title: "Recent clicks",
-    description: "The latest 20 human clicks on a link (time, country, browser, OS, device, referrer).",
+    title: "最近点击",
+    description: "短链最近 20 次真人点击（时间、国家/地区、浏览器、操作系统、设备、来源）。",
     inputSchema: {
       type: "object",
       properties: { link: LINK_REF },
       required: ["link"],
     },
-    annotations: annotate("Recent clicks", { readOnly: true, idempotent: true }),
+    annotations: annotate("最近点击", { readOnly: true, idempotent: true }),
   },
   {
     name: "list_domains",
-    title: "List domains",
+    title: "域名列表",
     description:
-      "The account's custom domains and their status. Only `usable: true` domains can host back-halves.",
+      "账户的自定义域名及其状态。只有 `usable: true` 的域名才能承载短链后缀。",
     inputSchema: { type: "object", properties: {} },
-    annotations: annotate("List domains", { readOnly: true, idempotent: true }),
+    annotations: annotate("域名列表", { readOnly: true, idempotent: true }),
   },
   {
     name: "list_projects",
-    title: "List projects",
-    description: "The account's projects (link folders), with link counts and the default project.",
+    title: "项目列表",
+    description: "账户的项目（短链文件夹），含各项目短链数量和默认项目。",
     inputSchema: { type: "object", properties: {} },
-    annotations: annotate("List projects", { readOnly: true, idempotent: true }),
+    annotations: annotate("项目列表", { readOnly: true, idempotent: true }),
   },
   {
     name: "bulk_import",
-    title: "Bulk import",
+    title: "批量导入",
     description:
-      "Create up to 500 links in one call. Each row is independent — failures are reported per row while the rest are created.",
+      "一次最多创建 500 条短链。每行独立处理，失败的行会逐行报告，其余照常创建。",
     inputSchema: {
       type: "object",
       properties: {
@@ -247,10 +247,10 @@ const TOOLS: ToolDef[] = [
           items: {
             type: "object",
             properties: {
-              destination: { type: "string" },
-              slug: { type: "string" },
-              domain: { type: "string", description: "Custom domain hostname (optional)" },
-              tags: { type: "array", items: { type: "string" } },
+              destination: { type: "string", description: "要缩短的 http(s) URL" },
+              slug: { type: "string", description: "自定义后缀（可选）" },
+              domain: { type: "string", description: "自定义域名（可选）" },
+              tags: { type: "array", items: { type: "string" }, description: "用于分类的标签" },
             },
             required: ["destination"],
           },
@@ -258,19 +258,19 @@ const TOOLS: ToolDef[] = [
       },
       required: ["rows"],
     },
-    annotations: annotate("Bulk import"),
+    annotations: annotate("批量导入"),
   },
   {
     name: "get_qr",
-    title: "QR code",
+    title: "二维码",
     description:
-      "QR code URLs for a link: a shareable QR page and a direct SVG image URL (both reflect the link's saved QR design).",
+      "短链的二维码 URL：可分享的二维码页面和 SVG 图片直链（均按短链已保存的二维码设计生成）。",
     inputSchema: {
       type: "object",
       properties: { link: LINK_REF },
       required: ["link"],
     },
-    annotations: annotate("QR code", { readOnly: true, idempotent: true }),
+    annotations: annotate("二维码", { readOnly: true, idempotent: true }),
   },
 ];
 
@@ -302,7 +302,7 @@ async function callApi(
   }
   if (!res.ok) {
     throw new Error(
-      typeof json.error === "string" ? json.error : `Request failed (HTTP ${res.status})`,
+      typeof json.error === "string" ? json.error : `请求失败（HTTP ${res.status}）`,
     );
   }
   return json;
@@ -361,8 +361,8 @@ async function resolveDomainArg(
       .filter((d) => d.status === "verified" || d.status === "active")
       .map((d) => d.hostname);
     throw new Error(
-      `Domain "${domain}" isn't a verified domain on this account. Usable: ${
-        usable.length ? usable.join(", ") : "(none — add one in the dashboard)"
+      `域名 "${domain}" 不是本账户已验证的域名。可用域名：${
+        usable.length ? usable.join(", ") : "（无——请先在控制台添加）"
       }`,
     );
   }
@@ -375,7 +375,7 @@ async function resolveDomainArg(
  */
 async function resolveLinkRef(ctx: ToolCtx, ref: unknown): Promise<string> {
   const raw = String(ref ?? "").trim();
-  if (!raw) throw new Error("Provide `link`: an id, a slug, or the full short URL");
+  if (!raw) throw new Error("请提供 `link`：id、后缀 slug 或完整短链 URL");
   if (UUID_RE.test(raw)) return raw;
 
   let slug = raw;
@@ -386,10 +386,10 @@ async function resolveLinkRef(ctx: ToolCtx, ref: unknown): Promise<string> {
       slug = u.pathname.replace(/^\/+|\/+$/g, "");
       host = u.host.toLowerCase();
     } catch {
-      throw new Error(`"${raw}" isn't a valid link reference`);
+      throw new Error(`"${raw}" 不是有效的短链引用`);
     }
     if (!slug || slug.includes("/")) {
-      throw new Error(`"${raw}" doesn't look like a short link (expected <host>/<slug>)`);
+      throw new Error(`"${raw}" 不像是短链（应为 <域名>/<后缀>）`);
     }
   }
 
@@ -401,10 +401,10 @@ async function resolveLinkRef(ctx: ToolCtx, ref: unknown): Promise<string> {
   const matches = (data.links ?? []) as LinkDTO[];
   if (matches.length === 1) return matches[0].id;
   if (matches.length === 0) {
-    throw new Error(`No link found for "${raw}" — try list_links to browse`);
+    throw new Error(`未找到 "${raw}" 对应的短链——可用 list_links 浏览`);
   }
   throw new Error(
-    `"${slug}" exists on several domains — be specific: ${matches
+    `"${slug}" 在多个域名下都存在——请明确指定：${matches
       .map((m) => m.shortUrl)
       .join(", ")}`,
   );
@@ -423,7 +423,7 @@ function parseExpiresIn(value: unknown): string {
   const m = /^(\d{1,4})\s*([mhdw])$/i.exec(String(value ?? "").trim());
   if (!m) {
     throw new Error(
-      `Invalid expiresIn "${value}" — use e.g. "30m", "12h", "7d" or "4w"`,
+      `expiresIn "${value}" 无效——请使用例如 "30m"、"12h"、"7d" 或 "4w"`,
     );
   }
   const n = Number(m[1]);
@@ -554,7 +554,7 @@ async function executeTool(
         for (const t of removeTags) next.delete(t);
         body.tags = [...next];
       }
-      if (Object.keys(body).length === 0) throw new Error("No fields to update");
+      if (Object.keys(body).length === 0) throw new Error("没有要更新的字段");
       const r = await callApi(ctx, "PATCH", `/api/v1/links/${id}`, body);
       return compactLink(r.link as LinkDTO);
     }
@@ -632,7 +632,7 @@ async function executeTool(
       };
     }
     default:
-      throw new Error(`Unknown tool: ${name}`);
+      throw new Error(`未知工具：${name}`);
   }
 }
 
@@ -662,7 +662,7 @@ export async function handleMcp(c: AppContext, dispatch: Dispatch): Promise<Resp
   // DNS-rebinding defense: agents don't send Origin; browsers do — reject cross.
   const reqOrigin = c.req.header("origin");
   if (reqOrigin && reqOrigin !== new URL(c.req.url).origin) {
-    return c.json({ error: "Cross-origin request blocked" }, 403);
+    return c.json({ error: "已拦截跨站请求" }, 403);
   }
   if (c.req.method !== "POST") {
     return c.body(null, 405, { Allow: "POST" });
@@ -671,14 +671,14 @@ export async function handleMcp(c: AppContext, dispatch: Dispatch): Promise<Resp
   // Admin kill-switches: the public API master switch and the MCP toggle.
   const cfg = await getCachedPublicConfig(c.env);
   if (!cfg.apiEnabled || !cfg.mcpEnabled) {
-    return c.json({ error: "The MCP server is currently disabled" }, 403);
+    return c.json({ error: "MCP 服务目前已停用" }, 403);
   }
 
   // Authenticate the API key up front so a bad key fails at connect time, not
   // on the first tool call. (KV-cached, so this is cheap per request.)
   const auth = c.req.header("authorization") ?? "";
   if (!auth.startsWith("Bearer ")) {
-    return c.json({ error: "Provide an API key: Authorization: Bearer sk_…" }, 401, {
+    return c.json({ error: "请提供 API 密钥：Authorization: Bearer sk_…" }, 401, {
       "WWW-Authenticate": "Bearer",
     });
   }
@@ -687,7 +687,7 @@ export async function handleMcp(c: AppContext, dispatch: Dispatch): Promise<Resp
     try {
       const ok = await resolveApiKey(c.env, db, schema, auth.slice(7).trim());
       if (!ok) {
-        return c.json({ error: "Invalid or revoked API key" }, 401, {
+        return c.json({ error: "API 密钥无效或已被撤销" }, 401, {
           "WWW-Authenticate": "Bearer",
         });
       }
@@ -700,10 +700,10 @@ export async function handleMcp(c: AppContext, dispatch: Dispatch): Promise<Resp
   try {
     rpc = (await c.req.json()) as RpcRequest;
   } catch {
-    return c.json(rpcError(null, -32700, "Parse error"));
+    return c.json(rpcError(null, -32700, "请求解析失败"));
   }
   if (Array.isArray(rpc)) {
-    return c.json(rpcError(null, -32600, "Batch requests are not supported"));
+    return c.json(rpcError(null, -32600, "不支持批量请求"));
   }
 
   // Notifications get acknowledged with 202 and no body.
@@ -736,11 +736,11 @@ export async function handleMcp(c: AppContext, dispatch: Dispatch): Promise<Resp
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: cfg.appName, version: SERVER_VERSION },
           instructions:
-            `Short-link manager for ${cfg.appOrigin}. ` +
-            "Start with get_overview to see projects, domains and recent links. " +
-            "Tools that take `link` accept an id, a slug, or the full short URL. " +
-            'Expiry accepts relative values via expiresIn ("30m", "12h", "7d"). ' +
-            "Old back-halves keep redirecting after a slug/domain change.",
+            `${cfg.appOrigin} 的短链管理工具。` +
+            "建议先调用 get_overview 查看项目、域名和最近的短链。" +
+            "带 `link` 参数的工具可传 id、后缀 slug 或完整短链 URL。" +
+            '过期时间可通过 expiresIn 传相对值（"30m"、"12h"、"7d"）。' +
+            "更改后缀或域名后，旧短链仍会跳转。",
         }),
       );
     }
@@ -766,13 +766,13 @@ export async function handleMcp(c: AppContext, dispatch: Dispatch): Promise<Resp
       } catch (e) {
         return c.json(
           rpcResult(rpc.id, {
-            content: [{ type: "text", text: `Error: ${(e as Error).message}` }],
+            content: [{ type: "text", text: `错误：${(e as Error).message}` }],
             isError: true,
           }),
         );
       }
     }
     default:
-      return c.json(rpcError(rpc.id, -32601, `Method not found: ${rpc.method}`));
+      return c.json(rpcError(rpc.id, -32601, `方法不存在：${rpc.method}`));
   }
 }

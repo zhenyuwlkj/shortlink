@@ -29,19 +29,19 @@ export function AdminDomains() {
       toast.success(
         status === "verified" || status === "active"
           ? "域名已验证"
-          : `Still ${status}`,
+          : `状态仍为 ${status}`,
       );
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Check failed");
+      toast.error(err instanceof ApiError ? err.message : "检查失败");
     }
   }
 
   async function remove(d: AdminDomainDTO) {
     if (
       !(await confirm({
-        title: `Remove ${d.hostname}?`,
-        description: `Owned by ${d.ownerEmail}.`,
-        confirmLabel: "Remove",
+        title: `移除 ${d.hostname}？`,
+        description: `所有者：${d.ownerEmail}。`,
+        confirmLabel: "移除",
         destructive: true,
       }))
     )
@@ -63,20 +63,19 @@ export function AdminDomains() {
           <input
             value={list.query}
             onChange={(e) => list.setQuery(e.target.value)}
-            placeholder="Search hostname or owner…"
+            placeholder="搜索主机名或所有者…"
             className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
         {list.total !== undefined && (
           <span className="text-sm text-muted-foreground">
-            {list.total.toLocaleString()} domain{list.total === 1 ? "" : "s"}
+            {list.total.toLocaleString()} 个域名
           </span>
         )}
       </div>
 
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-        Members add and verify ownership themselves. To make a verified domain live, connect
-        it as a free <strong>Workers 自定义域名</strong> in Cloudflare (one step per domain).
+        成员自行添加域名并验证所有权。要让已验证的域名上线，请在 Cloudflare 中将其连接为免费的 <strong>Workers 自定义域名</strong>（每个域名一步）。
       </p>
 
       {list.loading ? (
@@ -84,7 +83,7 @@ export function AdminDomains() {
           {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
         </div>
       ) : list.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">No domains yet.</p>
+        <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">暂无域名。</p>
       ) : (
         <ul className="space-y-2">
           {list.items.map((d) => (
@@ -93,7 +92,7 @@ export function AdminDomains() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate font-medium">{d.hostname}</span>
                   {d.status === "active" ? (
-                    <Badge variant="success"><CheckCircle2 className="size-3.5" /> Live</Badge>
+                    <Badge variant="success"><CheckCircle2 className="size-3.5" /> 已上线</Badge>
                   ) : d.status === "verified" ? (
                     <Badge variant="success"><CheckCircle2 className="size-3.5" /> 已验证</Badge>
                   ) : (
@@ -101,12 +100,12 @@ export function AdminDomains() {
                   )}
                 </div>
                 <div className="mt-1 truncate text-xs text-muted-foreground">
-                  {d.ownerEmail} · added {formatDate(d.createdAt)}
+                  {d.ownerEmail} · 添加于 {formatDate(d.createdAt)}
                 </div>
               </div>
               {d.status !== "active" && (
                 <Button variant="outline" size="sm" onClick={() => check(d)}>
-                  Check
+                  检查
                 </Button>
               )}
               <Button variant="ghost" size="icon" onClick={() => remove(d)} aria-label="移除域名" title="移除域名"><Trash2 /></Button>

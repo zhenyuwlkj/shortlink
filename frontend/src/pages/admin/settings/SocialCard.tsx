@@ -77,9 +77,7 @@ export function SocialCard({
       title="社交卡片"
       description={
         <>
-          The branded preview image generated for links — shown when shared on X,
-          Facebook, LINE and chat apps. Configured independently of branding;
-          leave a field blank to inherit it.
+          为短链生成的品牌预览图——在 X、Facebook、LINE 与聊天应用中分享时显示。与品牌设置独立配置；字段留空则继承品牌设置。
         </>
       }
       loading={loading}
@@ -142,7 +140,7 @@ function SocialForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
       />
 
       <div className="space-y-2">
-        <Label>Template</Label>
+        <Label>模板</Label>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {OG_TEMPLATES.map((t) => (
             <div key={t.id} className="space-y-1">
@@ -165,7 +163,7 @@ function SocialForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="ogFont">Font</Label>
+          <Label htmlFor="ogFont">字体</Label>
           <select
             id="ogFont"
             value={ogFont}
@@ -189,7 +187,7 @@ function SocialForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
                 onClick={() => setOgAccent("")}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                Inherit brand
+                继承品牌
               </button>
             )}
           </div>
@@ -198,8 +196,8 @@ function SocialForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
 
       <div className="space-y-2">
         <Label htmlFor="ogLabel">
-          Brand label{" "}
-          <span className="font-normal text-muted-foreground">(wordmark on the card)</span>
+          品牌标签{" "}
+          <span className="font-normal text-muted-foreground">（卡片上的字标）</span>
         </Label>
         <Input
           id="ogLabel"
@@ -212,8 +210,8 @@ function SocialForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
 
       <div className="space-y-2">
         <Label htmlFor="ogTitle">
-          Default headline{" "}
-          <span className="font-normal text-muted-foreground">(when a link has no title)</span>
+          默认标题{" "}
+          <span className="font-normal text-muted-foreground">（短链无标题时使用）</span>
         </Label>
         <Input
           id="ogTitle"
@@ -226,8 +224,8 @@ function SocialForm({ initial, patch }: { initial: SettingsDTO; patch: SettingsP
 
       <div className="space-y-2">
         <Label htmlFor="ogTagline">
-          Tagline{" "}
-          <span className="font-normal text-muted-foreground">(sub-line under the headline)</span>
+          标语{" "}
+          <span className="font-normal text-muted-foreground">（标题下方的副行）</span>
         </Label>
         <Input
           id="ogTagline"

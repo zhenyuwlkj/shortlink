@@ -47,17 +47,17 @@ const BRAND = "var(--color-primary)";
 type Range = "24h" | "7d" | "30d" | "90d" | "all";
 type Tab = "overview" | "location" | "sources" | "share";
 const RANGES: { value: Range; label: string }[] = [
-  { value: "24h", label: "24h" },
-  { value: "7d", label: "7d" },
-  { value: "30d", label: "30d" },
-  { value: "90d", label: "90d" },
-  { value: "all", label: "All" },
+  { value: "24h", label: "24 小时" },
+  { value: "7d", label: "7 天" },
+  { value: "30d", label: "30 天" },
+  { value: "90d", label: "90 天" },
+  { value: "all", label: "全部" },
 ];
 const TABS: { value: Tab; label: string }[] = [
-  { value: "overview", label: "Overview" },
-  { value: "location", label: "Location" },
-  { value: "sources", label: "Sources" },
-  { value: "share", label: "Share" },
+  { value: "overview", label: "概览" },
+  { value: "location", label: "地区" },
+  { value: "sources", label: "来源" },
+  { value: "share", label: "分享" },
 ];
 
 function Flag({ code }: { code: string }) {
@@ -107,7 +107,7 @@ export function LinkStats() {
     api
       .get<StatsDTO>(`/links/${id}/stats?range=${range}`)
       .then((s) => active && setStats(s))
-      .catch(() => active && toast.error("Couldn't load analytics"))
+      .catch(() => active && toast.error("加载统计数据失败"))
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -156,7 +156,7 @@ export function LinkStats() {
   if (notFound) {
     return (
       <div className="py-16 text-center">
-        <p className="text-muted-foreground">Link not found.</p>
+        <p className="text-muted-foreground">未找到该短链。</p>
         <Button asChild variant="outline" className="mt-4">
           <RouterLink to="/dashboard">返回控制台</RouterLink>
         </Button>
@@ -171,7 +171,7 @@ export function LinkStats() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="display truncate text-2xl sm:text-3xl">
-            {link ? `/${link.slug}` : "Analytics"}
+            {link ? `/${link.slug}` : "数据统计"}
           </h1>
           {link && (
             <a
@@ -186,7 +186,7 @@ export function LinkStats() {
         </div>
         {link && (
           <div className="flex items-center gap-2">
-            <CopyButton value={link.shortUrl} label="Copy" variant="outline" className="min-h-11" />
+            <CopyButton value={link.shortUrl} label="复制" variant="outline" className="min-h-11" />
             <Button asChild variant="outline" size="icon" className="size-11">
               <a
                 href={link.shortUrl}
@@ -200,18 +200,18 @@ export function LinkStats() {
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="min-h-11" title="Export">
+                <Button variant="outline" className="min-h-11" title="导出">
                   <Download /> <span className="hidden sm:inline">导出</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem asChild>
                   <a href={`/api/links/${id}/clicks.csv?range=${range}`} download>
-                    <Sheet /> Clicks (CSV)
+                    <Sheet /> 点击记录（CSV）
                   </a>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={downloadSummary}>
-                  <FileJson /> Summary (JSON)
+                  <FileJson /> 汇总（JSON）
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -294,7 +294,7 @@ export function LinkStats() {
                       <XAxis dataKey="day" tickFormatter={(d: string) => (stats.granularity === "hour" ? d.slice(11, 16) : d.slice(5, 10))} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickLine={false} axisLine={false} />
                       <YAxis allowDecimals={false} width={36} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickLine={false} axisLine={false} />
                       <Tooltip cursor={{ stroke: "var(--border)" }} contentStyle={tooltipStyle} labelFormatter={(d) => (stats.granularity === "hour" ? String(d).replace("T", " ") : String(d))} />
-                      <Area type="monotone" dataKey="count" name="Clicks" stroke={BRAND} strokeWidth={2} fill="url(#clicksFill)" />
+                      <Area type="monotone" dataKey="count" name="点击量" stroke={BRAND} strokeWidth={2} fill="url(#clicksFill)" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -307,8 +307,7 @@ export function LinkStats() {
           {stats?.uniquesTracked === false ? (
             <Card>
               <CardContent className="py-8 text-center text-sm text-muted-foreground">
-                Live activity isn’t available in rollup logging mode — clicks are
-                aggregated hourly. Totals and breakdowns above stay accurate.
+                汇总日志模式下不提供实时活动——点击按小时汇总。上方的总数与明细仍然准确。
               </CardContent>
             </Card>
           ) : (
@@ -325,9 +324,9 @@ export function LinkStats() {
         <div className="space-y-4">
           {stats && <SourceSplit stats={stats} />}
           <div className="grid gap-4 sm:grid-cols-2">
-            <BarList title="Referrers" items={stats?.referrers} loading={loading} />
-            <BarList title="Devices" items={stats?.devices} loading={loading} />
-            <BarList title="Browsers" items={stats?.browsers} loading={loading} />
+            <BarList title="来源网站" items={stats?.referrers} loading={loading} />
+            <BarList title="设备" items={stats?.devices} loading={loading} />
+            <BarList title="浏览器" items={stats?.browsers} loading={loading} />
             <BarList title="操作系统" items={stats?.os} loading={loading} />
           </div>
         </div>
@@ -349,7 +348,7 @@ const tooltipStyle = {
 function Empty() {
   return (
     <p className="py-12 text-center text-sm text-muted-foreground">
-      No data in this period yet.
+      该时段暂无数据。
     </p>
   );
 }
@@ -396,9 +395,9 @@ function StatCard({
 
 function ClickCount({ stats }: { stats: StatsDTO }) {
   const rows = [
-    { label: "最近 24 小时", value: stats.windows.last24h, rate: `${(stats.windows.last24h / 24).toFixed(1)}/hr` },
-    { label: "最近 7 天", value: stats.windows.last7d, rate: `${(stats.windows.last7d / 7).toFixed(1)}/day` },
-    { label: "最近 30 天", value: stats.windows.last30d, rate: `${(stats.windows.last30d / 30).toFixed(1)}/day` },
+    { label: "最近 24 小时", value: stats.windows.last24h, rate: `${(stats.windows.last24h / 24).toFixed(1)}/小时` },
+    { label: "最近 7 天", value: stats.windows.last7d, rate: `${(stats.windows.last7d / 7).toFixed(1)}/天` },
+    { label: "最近 30 天", value: stats.windows.last30d, rate: `${(stats.windows.last30d / 30).toFixed(1)}/天` },
     { label: "全部时间", value: stats.windows.allTime, rate: "" },
   ];
   return (
@@ -410,10 +409,10 @@ function ClickCount({ stats }: { stats: StatsDTO }) {
         <p className="text-sm text-muted-foreground">
           创建时间 {formatDate(stats.createdAt)}
           {stats.bestDay
-            ? ` · Best day ${formatDate(stats.bestDay.day)} (${formatNumber(stats.bestDay.count)})`
+            ? ` · 最高日 ${formatDate(stats.bestDay.day)}（${formatNumber(stats.bestDay.count)} 次）`
             : ""}
           {stats.botClicks > 0
-            ? ` · ${formatNumber(stats.botClicks)} bot click${stats.botClicks === 1 ? "" : "s"} filtered out`
+            ? ` · 已过滤 ${formatNumber(stats.botClicks)} 次机器人点击`
             : ""}
         </p>
         <div className="divide-y rounded-lg border">
@@ -435,8 +434,8 @@ function ClickCount({ stats }: { stats: StatsDTO }) {
 function SourceSplit({ stats }: { stats: StatsDTO }) {
   const total = stats.directClicks + stats.referrerClicks;
   const data = [
-    { name: "Referrer", value: stats.referrerClicks, color: "var(--color-primary)" },
-    { name: "Direct", value: stats.directClicks, color: "var(--color-muted-foreground)" },
+    { name: "有来源", value: stats.referrerClicks, color: "var(--color-primary)" },
+    { name: "直接访问", value: stats.directClicks, color: "var(--color-muted-foreground)" },
   ];
   return (
     <Card>
@@ -545,7 +544,7 @@ function BarList({
             </div>
           ))
         ) : (
-          <p className="py-2 text-sm text-muted-foreground">No data yet.</p>
+          <p className="py-2 text-sm text-muted-foreground">暂无数据。</p>
         )}
       </CardContent>
     </Card>
@@ -574,7 +573,7 @@ function RecentActivity({ items }: { items: ActivityItemDTO[] | null }) {
           </div>
         ) : items.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            No clicks yet — share the link and watch them appear here.
+            暂无点击——分享短链后，点击会出现在这里。
           </p>
         ) : (
           <ul className="divide-y">
@@ -595,11 +594,11 @@ function RecentActivity({ items }: { items: ActivityItemDTO[] | null }) {
                   <span className="min-w-0 flex-1 truncate">
                     {[a.browser, a.os].filter(Boolean).join(" · ") || "未知设备"}
                     {refHost && (
-                      <span className="text-muted-foreground"> · from {refHost}</span>
+                      <span className="text-muted-foreground"> · 来自 {refHost}</span>
                     )}
                   </span>
                   <span className="shrink-0 text-xs capitalize text-muted-foreground">
-                    {a.deviceType ?? ""}
+                    {a.deviceType === "mobile" ? "手机" : a.deviceType === "tablet" ? "平板" : a.deviceType === "desktop" ? "桌面端" : (a.deviceType ?? "")}
                   </span>
                   <span className="w-20 shrink-0 text-right text-xs text-muted-foreground">
                     {timeAgo(a.at)}
@@ -639,7 +638,7 @@ function Share({ link }: { link: LinkDTO }) {
       <CardContent className="space-y-4">
         <div className="flex items-center gap-2 rounded-lg border bg-muted/40 p-2">
           <span className="flex-1 truncate pl-1 text-sm">{shortUrl}</span>
-          <CopyButton value={shortUrl} label="Copy" variant="secondary" />
+          <CopyButton value={shortUrl} label="复制" variant="secondary" />
         </div>
         <div className="flex flex-wrap gap-2">
           {shares.map((s) => (

@@ -50,7 +50,7 @@ export const apiKeyAuth = createMiddleware<AppEnv>(async (c, next) => {
     if (auth?.startsWith("Bearer ")) {
       const settings = await getAllSettings(c.var.db, c.var.schema);
       if (!apiEnabledFrom(settings)) {
-        return c.json({ error: "The API is currently disabled" }, 403);
+        return c.json({ error: "API 目前已停用" }, 403);
       }
       const resolved = await resolveApiKey(
         c.env,
@@ -59,7 +59,7 @@ export const apiKeyAuth = createMiddleware<AppEnv>(async (c, next) => {
         auth.slice(7).trim(),
       );
       if (!resolved) {
-        return c.json({ error: "Invalid or revoked API key" }, 401);
+        return c.json({ error: "API 密钥无效或已被撤销" }, 401);
       }
       if (
         await isRateLimited(
@@ -69,7 +69,7 @@ export const apiKeyAuth = createMiddleware<AppEnv>(async (c, next) => {
           60,
         )
       ) {
-        return c.json({ error: "Rate limit exceeded — slow down" }, 429);
+        return c.json({ error: "请求过于频繁，请放慢速度" }, 429);
       }
       c.set("user", resolved.user);
       c.executionCtx.waitUntil(
@@ -81,15 +81,15 @@ export const apiKeyAuth = createMiddleware<AppEnv>(async (c, next) => {
 });
 
 export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
-  if (!c.var.user) return c.json({ error: "Unauthorized" }, 401);
+  if (!c.var.user) return c.json({ error: "未登录或登录已过期" }, 401);
   await next();
 });
 
 export const requireAdmin = createMiddleware<AppEnv>(async (c, next) => {
-  if (!c.var.user) return c.json({ error: "Unauthorized" }, 401);
+  if (!c.var.user) return c.json({ error: "未登录或登录已过期" }, 401);
   // Admin actions are session-only — a leaked/stolen API key (even an admin's)
   // must never reach the admin surface (mirrors /api/account + /api/keys).
-  if (!c.var.sessionId) return c.json({ error: "Forbidden" }, 403);
-  if (c.var.user.role !== "admin") return c.json({ error: "Forbidden" }, 403);
+  if (!c.var.sessionId) return c.json({ error: "无权访问" }, 403);
+  if (c.var.user.role !== "admin") return c.json({ error: "无权访问" }, 403);
   await next();
 });

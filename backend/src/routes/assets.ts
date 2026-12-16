@@ -40,11 +40,11 @@ route.post("/", zValidator("json", assetUploadSchema), async (c) => {
   const prefix = `logos/${user.id}/`;
   const listing = await c.env.LOGO_BUCKET.list({ prefix });
   if (listing.objects.length >= MAX_ASSETS) {
-    return c.json({ error: "You've reached the saved-logo limit" }, 409);
+    return c.json({ error: "已达到可保存 Logo 的数量上限" }, 409);
   }
   const { dataUrl, name } = c.req.valid("json");
   const dec = decode(dataUrl);
-  if (!dec) return c.json({ error: "Invalid image" }, 400);
+  if (!dec) return c.json({ error: "图片无效" }, 400);
 
   const id = crypto.randomUUID();
   await c.env.LOGO_BUCKET.put(prefix + id, dec.bytes, {
@@ -58,9 +58,9 @@ route.post("/", zValidator("json", assetUploadSchema), async (c) => {
 // SERVE the image bytes (owner only — key is namespaced by user id).
 route.get("/:id", async (c) => {
   const id = c.req.param("id");
-  if (!ID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!ID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const obj = await c.env.LOGO_BUCKET.get(`logos/${c.var.user!.id}/${id}`);
-  if (!obj) return c.json({ error: "Not found" }, 404);
+  if (!obj) return c.json({ error: "未找到" }, 404);
   return new Response(obj.body, {
     headers: {
       "content-type": obj.httpMetadata?.contentType ?? "application/octet-stream",
@@ -72,7 +72,7 @@ route.get("/:id", async (c) => {
 // DELETE
 route.delete("/:id", async (c) => {
   const id = c.req.param("id");
-  if (!ID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!ID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   await c.env.LOGO_BUCKET.delete(`logos/${c.var.user!.id}/${id}`);
   return c.json({ ok: true });
 });

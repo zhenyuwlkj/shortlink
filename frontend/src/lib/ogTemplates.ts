@@ -7,18 +7,18 @@ export const OG_W = 1200;
 export const OG_H = 630;
 
 export const OG_TEMPLATES: { id: string; label: string }[] = [
-  { id: "minimal", label: "Minimal" },
-  { id: "dark", label: "Dark" },
-  { id: "brand", label: "Brand" },
-  { id: "split", label: "Split" },
-  { id: "grid", label: "Grid" },
-  { id: "editorial", label: "Editorial" },
-  { id: "glow", label: "Glow" },
-  { id: "sidebar", label: "Sidebar" },
-  { id: "footer", label: "Footer" },
-  { id: "frame", label: "Frame" },
+  { id: "minimal", label: "极简" },
+  { id: "dark", label: "深色" },
+  { id: "brand", label: "品牌" },
+  { id: "split", label: "分栏" },
+  { id: "grid", label: "网格" },
+  { id: "editorial", label: "杂志风" },
+  { id: "glow", label: "光晕" },
+  { id: "sidebar", label: "侧边栏" },
+  { id: "footer", label: "页脚" },
+  { id: "frame", label: "边框" },
   { id: "card", label: "链接预览" },
-  { id: "mono", label: "Mono" },
+  { id: "mono", label: "等宽" },
 ];
 
 interface OgOptions {

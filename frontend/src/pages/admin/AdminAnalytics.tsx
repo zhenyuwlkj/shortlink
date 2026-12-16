@@ -26,11 +26,11 @@ import {
 const BRAND = "var(--color-primary)";
 type Range = "24h" | "7d" | "30d" | "90d" | "all";
 const RANGES: { value: Range; label: string }[] = [
-  { value: "24h", label: "24h" },
-  { value: "7d", label: "7d" },
-  { value: "30d", label: "30d" },
-  { value: "90d", label: "90d" },
-  { value: "all", label: "All" },
+  { value: "24h", label: "24 小时" },
+  { value: "7d", label: "7 天" },
+  { value: "30d", label: "30 天" },
+  { value: "90d", label: "90 天" },
+  { value: "all", label: "全部" },
 ];
 
 function flag(code: string) {
@@ -60,7 +60,7 @@ function BarList({ title, items, loading, withFlag }: { title: string; items: Na
             </div>
           ))
         ) : (
-          <p className="py-2 text-sm text-muted-foreground">No data yet.</p>
+          <p className="py-2 text-sm text-muted-foreground">暂无数据。</p>
         )}
       </CardContent>
     </Card>
@@ -78,7 +78,7 @@ export function AdminAnalytics() {
     api
       .get<AdminAnalyticsDTO>(`/admin/analytics?range=${range}`)
       .then((d) => active && setData(d))
-      .catch(() => active && toast.error("Couldn't load analytics"))
+      .catch(() => active && toast.error("加载统计数据失败"))
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -103,12 +103,12 @@ export function AdminAnalytics() {
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
               <a href={`/api/admin/export/clicks.csv?range=${range}`} download>
-                <Sheet /> Clicks (CSV)
+                <Sheet /> 点击记录（CSV）
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href="/api/admin/export/links.csv" download>
-                <Sheet /> Links catalog (CSV)
+                <Sheet /> 短链目录（CSV）
               </a>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -155,24 +155,24 @@ export function AdminAnalytics() {
                   <XAxis dataKey="day" tickFormatter={(d: string) => (data.granularity === "hour" ? d.slice(11, 16) : d.slice(5, 10))} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickLine={false} axisLine={false} />
                   <YAxis allowDecimals={false} width={36} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} tickLine={false} axisLine={false} />
                   <Tooltip cursor={{ stroke: "var(--border)" }} contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }} labelFormatter={(d) => (data.granularity === "hour" ? String(d).replace("T", " ") : String(d))} />
-                  <Area type="monotone" dataKey="count" name="Clicks" stroke={BRAND} strokeWidth={2} fill="url(#anFill)" />
+                  <Area type="monotone" dataKey="count" name="点击量" stroke={BRAND} strokeWidth={2} fill="url(#anFill)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="py-16 text-center text-sm text-muted-foreground">No clicks in this period.</p>
+            <p className="py-16 text-center text-sm text-muted-foreground">该时段暂无点击。</p>
           )}
         </CardContent>
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <BarList title="热门国家/地区" items={data?.countries} loading={loading} withFlag />
-        <BarList title="Referrers" items={data?.referrers} loading={loading} />
-        <BarList title="Devices" items={data?.devices} loading={loading} />
-        <BarList title="Browsers" items={data?.browsers} loading={loading} />
+        <BarList title="来源网站" items={data?.referrers} loading={loading} />
+        <BarList title="设备" items={data?.devices} loading={loading} />
+        <BarList title="浏览器" items={data?.browsers} loading={loading} />
         <BarList title="操作系统" items={data?.os} loading={loading} />
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-base">Busiest links <span className="font-normal text-muted-foreground">(all-time)</span></CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-base">最热门短链 <span className="font-normal text-muted-foreground">（全部时间）</span></CardTitle></CardHeader>
           <CardContent className="space-y-1">
             {loading ? (
               Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)
@@ -187,7 +187,7 @@ export function AdminAnalytics() {
                 </div>
               ))
             ) : (
-              <p className="py-2 text-sm text-muted-foreground">No links yet.</p>
+              <p className="py-2 text-sm text-muted-foreground">暂无短链。</p>
             )}
           </CardContent>
         </Card>

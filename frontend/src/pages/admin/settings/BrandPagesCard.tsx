@@ -13,8 +13,8 @@ import type { SettingsPatch } from "./useSettingsData";
 /** The branded error/status pages, in the order shown in the admin form. */
 const BRAND_ERROR_KINDS: { key: keyof BrandCopy["errors"]; label: string; code: string }[] = [
   { key: "not-found", label: "未找到", code: "404" },
-  { key: "expired", label: "Expired", code: "410" },
-  { key: "disabled", label: "Disabled", code: "410" },
+  { key: "expired", label: "已过期", code: "410" },
+  { key: "disabled", label: "已停用", code: "410" },
   { key: "rate-limited", label: "请求过于频繁", code: "429" },
   { key: "error", label: "服务器错误", code: "500" },
 ];
@@ -33,11 +33,10 @@ export function BrandPagesCard({
 }) {
   return (
     <SettingsCard
-      title="Brand pages"
+      title="品牌页面"
       description={
         <>
-          The no-JS pages a visitor can hit on a short link (404, expired, password
-          unlock, …). Every field is optional — blank falls back to the default.
+          访客打开短链时可能遇到的无 JS 页面（404、已过期、密码解锁等）。所有字段均可选——留空则使用默认值。
         </>
       }
       loading={loading}
@@ -71,7 +70,7 @@ function BrandPagesForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
       const u = await patch({ brandCopy, safetyInterstitial });
       setBrandCopy(u.brandCopy);
       setSafetyInterstitial(u.safetyInterstitial);
-      toast.success("Brand pages saved");
+      toast.success("品牌页面已保存");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     } finally {
@@ -85,7 +84,7 @@ function BrandPagesForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
         <span>
           <span className="block text-sm font-medium">安全跳转确认页</span>
           <span className="block text-xs text-muted-foreground">
-            Confirm “you’re leaving to …” before forwarding to the destination.
+            跳转到目标前先确认“你即将离开前往……”。
           </span>
         </span>
         <Switch checked={safetyInterstitial} onCheckedChange={setSafetyInterstitial} />
@@ -103,7 +102,7 @@ function BrandPagesForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
             </div>
             <Input
               maxLength={120}
-              placeholder="Heading"
+              placeholder="标题"
               value={brandCopy.errors[key].heading}
               onChange={(e) => setErr(key, "heading", e.target.value)}
             />
@@ -121,30 +120,30 @@ function BrandPagesForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
 
       <div className="space-y-2 border-t pt-5">
         <p className="text-sm font-medium">密码解锁</p>
-        <Input maxLength={120} placeholder="Heading" value={brandCopy.password.heading} onChange={(e) => setPw("heading", e.target.value)} />
+        <Input maxLength={120} placeholder="标题" value={brandCopy.password.heading} onChange={(e) => setPw("heading", e.target.value)} />
         <textarea rows={2} maxLength={400} placeholder="辅助文案" value={brandCopy.password.sub} onChange={(e) => setPw("sub", e.target.value)} className={BRAND_TEXTAREA} />
         <div className="grid grid-cols-2 gap-2">
-          <Input maxLength={60} placeholder="Field label" value={brandCopy.password.label} onChange={(e) => setPw("label", e.target.value)} />
-          <Input maxLength={60} placeholder="Button" value={brandCopy.password.button} onChange={(e) => setPw("button", e.target.value)} />
+          <Input maxLength={60} placeholder="字段标签" value={brandCopy.password.label} onChange={(e) => setPw("label", e.target.value)} />
+          <Input maxLength={60} placeholder="按钮文字" value={brandCopy.password.button} onChange={(e) => setPw("button", e.target.value)} />
         </div>
       </div>
 
       <div className="space-y-2 border-t pt-5">
         <p className="text-sm font-medium">跳转确认页</p>
-        <Input maxLength={120} placeholder="Heading" value={brandCopy.interstitial.heading} onChange={(e) => setIt("heading", e.target.value)} />
+        <Input maxLength={120} placeholder="标题" value={brandCopy.interstitial.heading} onChange={(e) => setIt("heading", e.target.value)} />
         <textarea rows={2} maxLength={400} placeholder="辅助文案" value={brandCopy.interstitial.sub} onChange={(e) => setIt("sub", e.target.value)} className={BRAND_TEXTAREA} />
         <div className="grid grid-cols-2 gap-2">
-          <Input maxLength={120} placeholder="“Leaving to” line" value={brandCopy.interstitial.leaving} onChange={(e) => setIt("leaving", e.target.value)} />
-          <Input maxLength={60} placeholder="Continue button" value={brandCopy.interstitial.continue} onChange={(e) => setIt("continue", e.target.value)} />
+          <Input maxLength={120} placeholder="“即将前往”一行" value={brandCopy.interstitial.leaving} onChange={(e) => setIt("leaving", e.target.value)} />
+          <Input maxLength={60} placeholder="继续按钮" value={brandCopy.interstitial.continue} onChange={(e) => setIt("continue", e.target.value)} />
         </div>
       </div>
 
       <div className="space-y-2 border-t pt-5">
-        <p className="text-sm font-medium">Shared</p>
-        <Input maxLength={60} placeholder="“Go to homepage” button" value={brandCopy.homeCta} onChange={(e) => setBrandCopy((p) => ({ ...p, homeCta: e.target.value }))} />
+        <p className="text-sm font-medium">通用</p>
+        <Input maxLength={60} placeholder="“返回首页”按钮" value={brandCopy.homeCta} onChange={(e) => setBrandCopy((p) => ({ ...p, homeCta: e.target.value }))} />
         <div className="grid grid-cols-2 gap-2">
           <Input maxLength={60} placeholder="支持标签" value={brandCopy.support.label} onChange={(e) => setSup("label", e.target.value)} />
-          <Input type="url" maxLength={2048} placeholder="Support URL (optional)" value={brandCopy.support.url} onChange={(e) => setSup("url", e.target.value)} />
+          <Input type="url" maxLength={2048} placeholder="支持链接（可选）" value={brandCopy.support.url} onChange={(e) => setSup("url", e.target.value)} />
         </div>
       </div>
 

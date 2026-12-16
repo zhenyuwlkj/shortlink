@@ -75,7 +75,7 @@ export function Login() {
       <Card>
         <CardHeader>
           <CardTitle className="display text-2xl">登录</CardTitle>
-          <CardDescription>Welcome back. Enter your details.</CardDescription>
+          <CardDescription>欢迎回来，请输入你的信息。</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -127,7 +127,7 @@ export function Login() {
         </CardContent>
       </Card>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        No account?{" "}
+        还没有账号？{" "}
         <Link to="/register" className="font-medium text-primary hover:underline">
           立即注册
         </Link>

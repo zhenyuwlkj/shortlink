@@ -52,7 +52,7 @@ export const rotate: GamePlugin = {
     };
     return {
       type: "rotate",
-      prompt: "Turn the arrow to point at the dot",
+      prompt: "转动箭头，使其指向圆点",
       payload,
       secret,
     };

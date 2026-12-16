@@ -47,7 +47,7 @@ export function SlideGame({ game, rec, disabled, onAnswer, tolerance }: GameProp
         {...surfaceProps}
         ref={ref}
         role="slider"
-        aria-label="Slide the handle into the notch"
+        aria-label="将滑块滑入缺口"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pos)}

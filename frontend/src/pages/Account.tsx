@@ -67,7 +67,7 @@ export function Account() {
     api
       .get<AccountDTO>("/account")
       .then(setInfo)
-      .catch(() => toast.error("Couldn't load your account"));
+      .catch(() => toast.error("加载账号信息失败"));
     api
       .get<SessionListDTO>("/account/sessions")
       .then((r) => setSessions(r.sessions))
@@ -78,16 +78,16 @@ export function Account() {
   async function revokeSession(s: SessionDTO) {
     const ok = await confirm({
       title: "确定退出此设备吗？",
-      description: `${s.browser ?? "未知浏览器"} on ${s.os ?? "unknown OS"} will need to sign in again.`,
+      description: `${s.browser ?? "未知浏览器"}（${s.os ?? "未知系统"}）将需要重新登录。`,
       confirmLabel: "退出设备",
     });
     if (!ok) return;
     try {
       await api.delete(`/account/sessions/${s.id}`);
       load();
-      toast.success("Device signed out");
+      toast.success("该设备已退出登录");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't sign it out");
+      toast.error(err instanceof ApiError ? err.message : "退出该设备失败");
     }
   }
 
@@ -102,9 +102,9 @@ export function Account() {
       setCurPw("");
       setNewPw("");
       load();
-      toast.success("Password changed — other devices were signed out");
+      toast.success("密码已修改——其他设备已退出登录");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't change the password");
+      toast.error(err instanceof ApiError ? err.message : "修改密码失败");
     } finally {
       setSavingPw(false);
     }
@@ -113,7 +113,7 @@ export function Account() {
   async function signOutOthers() {
     const ok = await confirm({
       title: "确定退出其他所有设备吗？",
-      description: "All other devices and browsers will need to sign in again.",
+      description: "其他所有设备与浏览器都将需要重新登录。",
       confirmLabel: "退出其他设备",
     });
     if (!ok) return;
@@ -122,11 +122,11 @@ export function Account() {
       load();
       toast.success(
         r.revoked > 0
-          ? `Signed out ${r.revoked} other session${r.revoked === 1 ? "" : "s"}`
+          ? `已退出其他 ${r.revoked} 个会话`
           : "没有其他活跃会话",
       );
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't sign out others");
+      toast.error(err instanceof ApiError ? err.message : "退出其他设备失败");
     }
   }
 
@@ -135,11 +135,11 @@ export function Account() {
     setDeleting(true);
     try {
       await api.delete("/account", { currentPassword: deletePw });
-      toast.success("Account deleted");
+      toast.success("账号已删除");
       await logout().catch(() => {});
       navigate("/");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't delete the account");
+      toast.error(err instanceof ApiError ? err.message : "删除账号失败");
       setDeleting(false);
     }
   }
@@ -149,7 +149,7 @@ export function Account() {
       <div className="space-y-1">
         <h1 className="display text-3xl">账号</h1>
         <p className="max-w-prose text-sm text-muted-foreground">
-          Your sign-in details and active sessions.
+          你的登录信息与活跃会话。
         </p>
       </div>
 
@@ -167,7 +167,7 @@ export function Account() {
               {info.role === "admin" && <Badge>管理后台</Badge>}
             </div>
             <div className="truncate text-xs text-muted-foreground">
-              Joined {formatDate(info.createdAt)}
+              加入于 {formatDate(info.createdAt)}
             </div>
           </div>
         </div>
@@ -179,15 +179,15 @@ export function Account() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Monitor className="size-4 text-muted-foreground" /> Active sessions
+                <Monitor className="size-4 text-muted-foreground" /> 活跃会话
               </CardTitle>
               <CardDescription>
-                Everywhere this account is signed in right now.
+                此账号当前登录的所有位置。
               </CardDescription>
             </div>
             {sessions !== null && sessions.length > 1 && (
               <Button variant="outline" size="sm" onClick={signOutOthers}>
-                <LogOut /> Sign out others
+                <LogOut /> 退出其他设备
               </Button>
             )}
           </div>
@@ -221,13 +221,13 @@ export function Account() {
                         </span>
                         {s.current && (
                           <Badge variant="success" className="shrink-0">
-                            This device
+                            当前设备
                           </Badge>
                         )}
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
                         {s.country ? `${s.country} · ` : ""}
-                        启用中 {timeAgo(s.lastActiveAt)} · signed in{" "}
+                        活跃于 {timeAgo(s.lastActiveAt)} · 登录于{" "}
                         {formatDate(s.createdAt)}
                       </div>
                     </div>
@@ -258,7 +258,7 @@ export function Account() {
               <KeyRound className="size-4 text-muted-foreground" /> 修改密码
             </CardTitle>
             <CardDescription>
-              Changing it signs out every other device.
+              修改密码后，其他所有设备都会退出登录。
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -282,7 +282,7 @@ export function Account() {
                   autoComplete="new-password"
                   required
                   minLength={8}
-                  placeholder="At least 8 characters"
+                  placeholder="至少 8 个字符"
                   value={newPw}
                   onChange={(e) => setNewPw(e.target.value)}
                 />
@@ -302,12 +302,12 @@ export function Account() {
             <ShieldAlert className="size-4 text-destructive" /> 危险区域
           </CardTitle>
           <CardDescription>
-            Deleting your account removes every link, domain and API key — permanently.
+            删除账号将永久移除所有短链、域名与 API 密钥。
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Button variant="outline" className="text-destructive" onClick={() => setDeleteOpen(true)}>
-            Delete account…
+            删除账号…
           </Button>
         </CardContent>
       </Card>
@@ -315,9 +315,9 @@ export function Account() {
       <Dialog open={deleteOpen} onOpenChange={(o) => { setDeleteOpen(o); if (!o) setDeletePw(""); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete your account?</DialogTitle>
+            <DialogTitle>删除你的账号？</DialogTitle>
             <DialogDescription>
-              Every short link stops working immediately. This cannot be undone.
+              所有短链将立即失效，此操作无法撤销。
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={deleteAccount} className="space-y-4">
@@ -339,7 +339,7 @@ export function Account() {
               disabled={deleting || !deletePw}
             >
               {deleting && <Loader2 className="animate-spin" />}
-              Delete my account
+              删除我的账号
             </Button>
           </form>
         </DialogContent>

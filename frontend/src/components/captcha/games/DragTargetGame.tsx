@@ -78,7 +78,7 @@ export function DragTargetGame({ game, rec, disabled, onAnswer, tolerance }: Gam
             key={o.id}
             obj={o}
             pos={posFor(o.id)}
-            label="game piece — press Enter to pick up, arrows to move, Enter to drop"
+            label="游戏元素——按回车键拿起，用方向键移动，再按回车键放下"
             disabled={disabled}
             focused={focusedId === o.id}
             onFocusChange={(f) => setFocusedId(f ? o.id : null)}

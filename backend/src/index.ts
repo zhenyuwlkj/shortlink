@@ -118,18 +118,18 @@ app.get("/api/health", (c) => c.json({ ok: true }));
 // doesn't already reveal: the short URL plus the project's brand colour/logo.
 app.get("/api/qr/:slug", async (c) => {
   const slug = c.req.param("slug");
-  if (!isValidCustomSlug(slug)) return c.json({ error: "Not found" }, 404);
+  if (!isValidCustomSlug(slug)) return c.json({ error: "未找到" }, 404);
   const scope = await resolveScope(c, c.req.header("host"));
 
   // Custom host we couldn't resolve (lookup failed) — fail closed rather than
   // serving an unrelated default-host link at this slug.
-  if (scope.unresolved) return c.json({ error: "Not found" }, 404);
+  if (scope.unresolved) return c.json({ error: "未找到" }, 404);
   const { db, schema, close } = getDbHandle(c.env);
   const { projects } = schema;
   try {
     const l = await findLinkRow(db, schema, scope.domainId, slug);
     const expired = l?.expiresAt ? l.expiresAt.getTime() <= Date.now() : false;
-    if (!l || !l.isActive || expired) return c.json({ error: "Not found" }, 404);
+    if (!l || !l.isActive || expired) return c.json({ error: "未找到" }, 404);
     const p = l.projectId
       ? (
           await db
@@ -191,7 +191,7 @@ app.post("/api/unlock/:slug", async (c) => {
       return linkErrorPage(c, "expired");
     }
     if (l.passwordHash && !(await verifyPassword(password, l.passwordHash, c.env.SESSION_SECRET))) {
-      return passwordPage(c, slug, "Incorrect password. Try again.");
+      return passwordPage(c, slug, "密码不正确，请重试。");
     }
     c.executionCtx.waitUntil(logClick(c, l.id));
     const { os, deviceType } = parseUserAgent(c.req.header("user-agent") ?? null);
@@ -412,32 +412,40 @@ app.get("/:slug", async (c) => {
 // --- SPA fallback for everything else ---------------------------------------
 app.all("*", (c) => serveAssets(c));
 
+// c.notFound() call sites (brand images) — Hono's default body is English.
+app.notFound((c) => c.text("未找到", 404));
+
 app.onError((err, c) => {
   // Middleware (csrf, validators) signals intent via HTTPException — keep the
   // real status instead of masking everything as a 500.
   if (err instanceof HTTPException) {
     if (err.status === 403) {
-      return c.json({ error: "Cross-origin request blocked" }, 403);
+      return c.json({ error: "已拦截跨站请求" }, 403);
     }
-    return err.getResponse();
+    // e.g. the validator's malformed-JSON 400 — Hono's default body is English
+    // plain text, so answer with the same Chinese { error } shape as the API.
+    return c.json(
+      { error: err.status === 400 ? "请求内容格式不正确" : "请求处理失败，请稍后再试" },
+      err.status,
+    );
   }
   console.error("Unhandled error:", err);
   // A non-API (redirect / page) request gets the branded error page; the API
   // gets JSON. Fall back to a bare 500 only if even the branded page can't render.
   if (!new URL(c.req.url).pathname.startsWith("/api")) {
     return linkErrorPage(c, "error").catch(() =>
-      c.json({ error: "Internal Server Error" }, 500),
+      c.json({ error: "服务器内部错误，请稍后再试" }, 500),
     );
   }
   // Local dev only (plain http): surface the message so failures are
   // debuggable from curl. Production (always https) stays generic.
   if (new URL(c.req.url).protocol === "http:") {
     return c.json(
-      { error: "Internal Server Error", detail: String(err) },
+      { error: "服务器内部错误，请稍后再试", detail: String(err) },
       500,
     );
   }
-  return c.json({ error: "Internal Server Error" }, 500);
+  return c.json({ error: "服务器内部错误，请稍后再试" }, 500);
 });
 
 /**
@@ -523,7 +531,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /** Serve a link's custom OG image bytes publicly from R2 (keyed by link id). */
 async function serveLinkOgImage(c: AppContext, id: string): Promise<Response> {
-  if (!UUID_RE.test(id)) return new Response("Not found", { status: 404 });
+  if (!UUID_RE.test(id)) return new Response("未找到", { status: 404 });
   const { db, schema, close } = getDbHandle(c.env);
   const { links } = schema;
   try {
@@ -535,9 +543,9 @@ async function serveLinkOgImage(c: AppContext, id: string): Promise<Response> {
     const src = rows[0]?.ogImage ?? "";
     if (src.startsWith("http")) return Response.redirect(src, 302);
     // Custom OG images are stored as a blob in R2 (keyed by link id), not in the DB.
-    if (src !== "r2") return new Response("Not found", { status: 404 });
+    if (src !== "r2") return new Response("未找到", { status: 404 });
     const obj = await c.env.LOGO_BUCKET.get(`og/${id}`);
-    if (!obj) return new Response("Not found", { status: 404 });
+    if (!obj) return new Response("未找到", { status: 404 });
     return new Response(obj.body, {
       headers: {
         "content-type": obj.httpMetadata?.contentType ?? "image/jpeg",
@@ -679,7 +687,8 @@ export default {
     try {
       return await app.fetch(request, env, ctx);
     } catch (err) {
-      return new Response(String(err instanceof Error ? err.stack ?? err.message : err), { status: 500 });
+      console.error("Unhandled error:", err);
+      return new Response("服务器内部错误，请稍后再试", { status: 500 });
     }
   },
   async scheduled(

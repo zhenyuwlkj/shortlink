@@ -90,11 +90,11 @@ export function suggestSource(destination: string, metaTitle?: string): string {
 // "shortest"/"random" lengths come from the admin setting (config.slugLength);
 // desc strings for those two are computed at render time.
 export const SLUG_OPTIONS = [
-  { kind: "shortest", label: "Shortest", desc: "", needsSource: false },
-  { kind: "random", label: "Random", desc: "", needsSource: false },
-  { kind: "plain", label: "Suggested", desc: "Words from the destination, joined", needsSource: true },
-  { kind: "dash", label: "Suggested with dash", desc: "Dash-separated (SEO-friendly)", needsSource: true },
-  { kind: "camel", label: "Suggested camel case", desc: "camelCase from the destination", needsSource: true },
+  { kind: "shortest", label: "最短随机", desc: "", needsSource: false },
+  { kind: "random", label: "随机", desc: "", needsSource: false },
+  { kind: "plain", label: "智能推荐", desc: "取自目标链接的词语并拼接", needsSource: true },
+  { kind: "dash", label: "智能推荐（带连字符）", desc: "以连字符分隔（利于 SEO）", needsSource: true },
+  { kind: "camel", label: "智能推荐（驼峰式）", desc: "取自目标链接的 camelCase 写法", needsSource: true },
 ] as const;
 
 export type SlugKind = (typeof SLUG_OPTIONS)[number]["kind"];

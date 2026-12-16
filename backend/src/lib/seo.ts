@@ -113,7 +113,7 @@ function esc(s: string): string {
  *  alternate host. */
 export function injectSeo(html: Response, b: SeoBundle, path = "/"): Response {
   const title = b.appName;
-  const desc = b.description || `${b.appName} — a fast, clean URL shortener.`;
+  const desc = b.description || `${b.appName} — 快速、简洁的短链服务。`;
   const origin = b.appUrl.replace(/\/+$/, "");
   const canonical = origin + (path === "/" ? "" : path);
   const favicon = b.logo
@@ -205,14 +205,14 @@ export async function serveBrandImage(
 ): Promise<Response> {
   const b = await getSeoBundle(env);
   const src = which === "og" ? b.ogImage : b.logo;
-  if (!src) return new Response("Not found", { status: 404 });
+  if (!src) return new Response("未找到", { status: 404 });
   if (src.startsWith("http")) return Response.redirect(src, 302);
 
   // Migrated brand images live in R2 at the content-addressed key (path minus the
   // leading slash). Serve the bytes with their stored content-type.
   if (src.startsWith("/brand/")) {
     const obj = await env.LOGO_BUCKET.get(src.slice(1));
-    if (!obj) return new Response("Not found", { status: 404 });
+    if (!obj) return new Response("未找到", { status: 404 });
     return new Response(obj.body, {
       headers: {
         "content-type": obj.httpMetadata?.contentType ?? "application/octet-stream",
@@ -223,7 +223,7 @@ export async function serveBrandImage(
   }
 
   const m = /^data:([^;]+);base64,(.+)$/.exec(src);
-  if (!m) return new Response("Not found", { status: 404 });
+  if (!m) return new Response("未找到", { status: 404 });
   return new Response(base64ToBytes(m[2]), {
     headers: {
       "content-type": m[1],

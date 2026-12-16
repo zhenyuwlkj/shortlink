@@ -18,10 +18,10 @@ import type { SettingsPatch } from "./useSettingsData";
 
 const GAME_LABELS: Record<(typeof POOL_GAME_TYPES)[number], string> = {
   slide: "滑动到缺口",
-  "drag-target": "Drag to target",
+  "drag-target": "拖到目标",
   "tap-match": "点击图形",
   rotate: "旋转箭头",
-  connect: "Connect the pair",
+  connect: "连接配对",
   "sort-3": "按大小排序",
   "path-trace": "描出路径",
 };
@@ -37,11 +37,10 @@ export function HumanCheckCard({
 }) {
   return (
     <SettingsCard
-      title="Human check (sign-in & sign-up)"
+      title="真人验证（登录与注册）"
       description={
         <>
-          Interactive game CAPTCHA backed by proof-of-work. All decisions are
-          made server-side; tokens are one-time and bound to the action.
+          以工作量证明为后盾的互动游戏验证码。所有判定均在服务端完成；令牌为一次性且与操作绑定。
         </>
       }
       loading={loading}
@@ -113,7 +112,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
         captchaTransportBind,
         captchaReputation,
       });
-      toast.success("Human check saved");
+      toast.success("真人验证设置已保存");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     } finally {
@@ -127,14 +126,13 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
         <div>
           <p className="text-sm font-medium">强制风险拦截</p>
           <p className="text-xs text-muted-foreground">
-            Off = shadow mode: high-risk attempts are logged but still pass.
-            Watch the activity below, then turn on. The game is always required.
+            关闭 = 影子模式：高风险尝试只记录但仍放行。先观察下方动态，再开启。游戏验证始终必需。
           </p>
         </div>
         <Switch
           checked={captchaEnforce}
           onCheckedChange={setCaptchaEnforce}
-          aria-label="Enforce risk blocking"
+          aria-label="强制风险拦截"
         />
       </div>
 
@@ -142,10 +140,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
         <div>
           <p className="text-sm font-medium">TLS 传输绑定</p>
           <p className="text-xs text-muted-foreground">
-            Adds a small, capped risk signal when the connection's TLS
-            fingerprint (from Cloudflare's edge) shifts between challenge and
-            redemption, or a browser UA rides an antique TLS version. Soft only —
-            never blocks a real reconnect. Inert without Cloudflare in front.
+            当连接的 TLS 指纹（来自 Cloudflare 边缘）在挑战与兑换之间发生变化，或浏览器 UA 使用过时的 TLS 版本时，增加一个小的、有上限的风险信号。仅为软信号——绝不拦截真实重连。没有 Cloudflare 在前方时不生效。
           </p>
         </div>
         <Switch
@@ -159,16 +154,13 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
         <div>
           <p className="text-sm font-medium">滥用信誉</p>
           <p className="text-xs text-muted-foreground">
-            Recent failed checks from the same IP (and, weakly, the same network)
-            add a small, capped risk so a grinding bot is blocked sooner — on top
-            of the proof-of-work it already escalates. A real visitor has no
-            failures, so they score nothing. Off makes it inert.
+            同一 IP（以及弱相关的同一网络）近期失败的验证会增加一个小的、有上限的风险，使反复尝试的机器人更早被拦截——叠加在其已升级的工作量证明之上。真实访客没有失败记录，因此得分为零。关闭后不生效。
           </p>
         </div>
         <Switch
           checked={captchaReputation}
           onCheckedChange={setCaptchaReputation}
-          aria-label="Abuse reputation"
+          aria-label="滥用信誉"
         />
       </div>
 
@@ -180,11 +172,11 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           </div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {[
-              ["total", "Total"],
-              ["done", "Passed"],
-              ["locked", "Locked"],
-              ["wouldBlockAtThreshold", "≥ block risk"],
-              ["avgRisk", "Avg risk"],
+              ["total", "总计"],
+              ["done", "已通过"],
+              ["locked", "已锁定"],
+              ["wouldBlockAtThreshold", "≥ 拦截风险"],
+              ["avgRisk", "平均风险"],
               ["maxRisk", "最高风险"],
             ].map(([k, label]) => (
               <div key={k} className="rounded-md bg-muted/40 p-2 text-center">
@@ -197,13 +189,13 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           </div>
           <p className="mt-2 text-[10px] text-muted-foreground">
             {captchaStats.enforcing
-              ? "Enforcing: attempts at/above block risk are rejected."
-              : "Shadow mode: nothing is blocked — “≥ block risk” is what enforcing WOULD reject."}
+              ? "强制模式：达到或超过拦截风险的尝试将被拒绝。"
+              : "影子模式：不拦截任何尝试——“≥ 拦截风险”是强制模式下本会拒绝的数量。"}
           </p>
           {captchaStats.deception ? (
             <div className="mt-2 border-t pt-2">
               <div className="mb-1 text-[10px] font-medium text-muted-foreground">
-                Deception traps (decoys / fake bypass / forged tokens)
+                欺骗陷阱（诱饵 / 假绕过 / 伪造令牌）
               </div>
               <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px]">
                 {Object.entries(captchaStats.deception as Record<string, number>).map(
@@ -221,22 +213,21 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
       )}
 
       <div className="space-y-1.5">
-        <Label htmlFor="hcMode">Mode</Label>
+        <Label htmlFor="hcMode">模式</Label>
         <select
           id="hcMode"
           value={challengeMode}
           onChange={(e) => setChallengeMode(e.target.value as VerificationMode)}
           className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <option value="game-only">Game — everyone plays (no silent pass)</option>
+          <option value="game-only">游戏——所有人都要玩（无静默放行）</option>
           <option value="invisible">
-            Invisible — silent check; an easy game only when unsure
+            无感——静默检查；仅在不确定时出现简单游戏
           </option>
           <option value="disabled">已停用</option>
         </select>
         <p className="text-[11px] text-muted-foreground">
-          In Game mode there is no silent pass — risk can make a retry
-          harder, never skip the game.
+          游戏模式下没有静默放行——风险只会让重试更难，绝不会跳过游戏。
         </p>
       </div>
 
@@ -268,14 +259,13 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           })}
         </div>
         <p className="text-[11px] text-muted-foreground">
-          Each challenge picks randomly from this pool (at least one stays on);
-          retries always rotate to a different game.
+          每次挑战从此池中随机选取（至少保留一个开启）；重试时总会换一个游戏。
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="powBits">Proof-of-work difficulty (bits)</Label>
+          <Label htmlFor="powBits">工作量证明难度（比特）</Label>
           <Input
             id="powBits"
             type="number"
@@ -285,9 +275,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
             onChange={(e) => setPowDifficulty(Number(e.target.value))}
           />
           <p className="text-[11px] text-muted-foreground">
-            Silent CPU cost per attempt, solved in a Web Worker (~tens of ms
-            at 16). Each +1 doubles it; failures escalate it automatically.
-            14–18 recommended; 0 turns the layer off.
+            每次尝试的静默 CPU 成本，在 Web Worker 中求解（16 时约数十毫秒）。每 +1 成本翻倍；失败会自动升级。推荐 14–18；0 表示关闭该层。
           </p>
         </div>
         <div className="space-y-1.5">
@@ -300,17 +288,16 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
             }
             className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <option value="lenient">Lenient — most forgiving (default)</option>
-            <option value="standard">Standard</option>
-            <option value="strict">Strict</option>
+            <option value="lenient">宽松——最包容（默认）</option>
+            <option value="standard">标准</option>
+            <option value="strict">严格</option>
           </select>
           <p className="text-[11px] text-muted-foreground">
-            How forgiving the geometry is for shaky hands. Lenient minimizes
-            false rejections.
+            对手抖的几何容忍程度。宽松模式可最大限度减少误拒。
           </p>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="hcChTtl">Challenge lifetime (seconds)</Label>
+          <Label htmlFor="hcChTtl">挑战有效期（秒）</Label>
           <Input
             id="hcChTtl"
             type="number"
@@ -321,7 +308,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="hcTokTtl">Token lifetime (seconds)</Label>
+          <Label htmlFor="hcTokTtl">令牌有效期（秒）</Label>
           <Input
             id="hcTokTtl"
             type="number"
@@ -354,7 +341,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="hcRiskMed">Risk: log from score</Label>
+          <Label htmlFor="hcRiskMed">风险：达到此分数起记录</Label>
           <Input
             id="hcRiskMed"
             type="number"
@@ -365,7 +352,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="hcRiskHigh">Risk: reject from score</Label>
+          <Label htmlFor="hcRiskHigh">风险：达到此分数起拒绝</Label>
           <Input
             id="hcRiskHigh"
             type="number"
@@ -375,7 +362,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
             onChange={(e) => setCaptchaRiskHigh(Number(e.target.value))}
           />
           <p className="text-[11px] text-muted-foreground">
-            Signals are weighted so no single one reaches this on its own.
+            各信号已加权，任何单一信号都不会独自达到此分数。
           </p>
         </div>
         <div className="space-y-1.5">
@@ -389,11 +376,11 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
             onChange={(e) => setCaptchaMinGames(Number(e.target.value))}
           />
           <p className="text-[11px] text-muted-foreground">
-            How many short games everyone plays (1 = one game).
+            所有人要玩几个小游戏（1 = 一个游戏）。
           </p>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="hcCreate">Challenges / minute / IP</Label>
+          <Label htmlFor="hcCreate">每 IP 每分钟挑战数</Label>
           <Input
             id="hcCreate"
             type="number"
@@ -403,7 +390,7 @@ function HumanCheckForm({ initial, patch }: { initial: SettingsDTO; patch: Setti
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="hcVerify">Verifies / minute / IP</Label>
+          <Label htmlFor="hcVerify">每 IP 每分钟验证数</Label>
           <Input
             id="hcVerify"
             type="number"

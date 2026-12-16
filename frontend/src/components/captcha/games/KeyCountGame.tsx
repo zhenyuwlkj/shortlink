@@ -35,6 +35,7 @@ function rotPoly(poly: ScenePoint[], k: number): ScenePoint[] {
 
 // Quarter-turns from the base (right-pointing) arrow for each direction.
 const DIR_TURNS: Record<string, number> = { right: 0, down: 1, left: 2, up: 3 };
+const DIR_NAME: Record<string, string> = { left: "左", right: "右", up: "上", down: "下" };
 
 const ARROW_CELLS = 13;
 
@@ -145,7 +146,7 @@ export function KeyCountGame({ game, rec, disabled, onAnswer }: GameProps) {
     <div
       ref={ref}
       role="group"
-      aria-label={`Press each arrow key as it appears, ${total} in a row`}
+      aria-label={`按出现的顺序依次按下方向键，共 ${total} 个`}
       tabIndex={disabled ? -1 : 0}
       onKeyDown={onKeyDown}
       className={cn(
@@ -188,13 +189,13 @@ export function KeyCountGame({ game, rec, disabled, onAnswer }: GameProps) {
           ))}
         </div>
         <p className="hc-pixel text-[8px] leading-relaxed text-white/80" aria-hidden="true">
-          {done ? "Done!" : `Press the ${current} arrow`}
+          {done ? "完成！" : `请按${DIR_NAME[current] ?? current}方向键`}
         </p>
         {/* Full progress for screen readers (the visible copy stays short). */}
         <span className="sr-only" aria-live="polite">
           {done
-            ? "All arrows pressed"
-            : `Step ${index + 1} of ${total}: press the ${current} arrow`}
+            ? "所有方向键已按下"
+            : `第 ${index + 1} 步，共 ${total} 步：请按${DIR_NAME[current] ?? current}方向键`}
         </span>
       </div>
     </div>

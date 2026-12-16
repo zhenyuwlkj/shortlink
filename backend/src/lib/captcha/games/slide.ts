@@ -34,7 +34,7 @@ export const slide: GamePlugin = {
     const secret: Secret = { target, tolerance: tol };
     return {
       type: "slide",
-      prompt: "Slide the handle into the notch",
+      prompt: "把滑块滑进凹槽",
       payload,
       secret,
     };

@@ -25,7 +25,7 @@ export function AiAssistantCard({
     setSaving(true);
     try {
       await patch({ aiAssistantEnabled: value }, { refreshConfig: false });
-      toast.success(value ? "AI assistant enabled" : "AI assistant disabled");
+      toast.success(value ? "AI 助手已启用" : "AI 助手已停用");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     } finally {
@@ -35,13 +35,13 @@ export function AiAssistantCard({
 
   return (
     <SettingsCard
-      title="AI link assistant"
-      description="Lets members suggest a slug and social-card title/description from the destination page. Opt-in, rate-limited and capped to the Workers AI free tier; the offline optimizer is used whenever it's off or unavailable."
+      title="AI 短链助手"
+      description="让成员根据目标页面生成后缀与社交卡片标题/描述建议。需主动开启，有速率限制且不超过 Workers AI 免费额度；关闭或不可用时改用离线优化器。"
       loading={false}
     >
       <label className="flex cursor-pointer items-center justify-between gap-4">
         <span className="text-sm">
-          {settings?.aiAssistantEnabled ? "AI suggestions on" : "AI suggestions off"}
+          {settings?.aiAssistantEnabled ? "AI 建议已开启" : "AI 建议已关闭"}
         </span>
         {loading || !settings ? (
           <Skeleton className="h-5 w-9 rounded-full" />

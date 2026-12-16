@@ -53,7 +53,7 @@ export function SortGame({ game, rec, disabled, onAnswer }: GameProps) {
           <HitArea
             key={o.id}
             obj={o}
-            label={`game piece, size ${Math.round(o.size * 10)}`}
+            label={`游戏元素，大小 ${Math.round(o.size * 10)}`}
             disabled={disabled}
             focused={focusedId === o.id}
             onFocusChange={(f) => setFocusedId(f ? o.id : null)}

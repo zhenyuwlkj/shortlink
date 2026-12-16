@@ -72,7 +72,7 @@ export function ConnectGame({ game, rec, disabled, onAnswer, tolerance }: GamePr
           <HitArea
             key={o.id}
             obj={o}
-            label="game piece — press Enter to select"
+            label="游戏元素——按回车键选择"
             disabled={disabled}
             focused={focusedId === o.id}
             onFocusChange={(f) => setFocusedId(f ? o.id : null)}

@@ -72,7 +72,7 @@ export function makeDefault(brand: string): QrCfg {
     logoMargin: 4,
     hideBgDots: true,
     frameStyle: "none",
-    frameText: "SCAN ME",
+    frameText: "扫码查看",
     frameColor: brand,
     frameTextColor: "#ffffff",
     frameIcon: true,

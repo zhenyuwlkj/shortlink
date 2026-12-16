@@ -68,7 +68,7 @@ export const dragTarget: GamePlugin = {
     const secret: Secret = { correctId: subject.id };
     return {
       type: "drag-target",
-      prompt: `Drag the ${SHAPE_NAME[subjectShape]} into the dashed ring`,
+      prompt: `把${SHAPE_NAME[subjectShape]}拖进虚线圆环`,
       payload,
       secret,
     };

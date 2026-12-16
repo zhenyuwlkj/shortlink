@@ -25,7 +25,7 @@ export function TapMatchGame({ game, rec, disabled, onAnswer }: GameProps) {
           <HitArea
             key={o.id}
             obj={o}
-            label="game piece"
+            label="游戏元素"
             disabled={disabled}
             focused={focusedId === o.id}
             onFocusChange={(f) => setFocusedId(f ? o.id : null)}

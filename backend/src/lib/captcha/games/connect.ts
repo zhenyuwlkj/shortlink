@@ -63,7 +63,7 @@ export const connect: GamePlugin = {
     const secret: Secret = { aId: a.id, bId: b.id };
     return {
       type: "connect",
-      prompt: `Draw a line between the two ${SHAPE_NAME[subjectShape]}s`,
+      prompt: `在两个${SHAPE_NAME[subjectShape]}之间画一条线`,
       payload,
       secret,
     };

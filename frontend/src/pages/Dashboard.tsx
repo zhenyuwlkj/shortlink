@@ -93,7 +93,7 @@ export function Dashboard() {
         setCursor(data.nextCursor);
       })
       .catch(() => {
-        if (id === reqId.current) toast.error("Couldn't load your links");
+        if (id === reqId.current) toast.error("加载短链失败");
       })
       .finally(() => {
         if (id === reqId.current) setLoading(false);
@@ -114,7 +114,7 @@ export function Dashboard() {
       setLinks((prev) => [...prev, ...data.links]);
       setCursor(data.nextCursor);
     } catch {
-      if (id === reqId.current) toast.error("Couldn't load more");
+      if (id === reqId.current) toast.error("加载更多失败");
     } finally {
       loadingMoreRef.current = false;
       setLoadingMore(false);
@@ -153,7 +153,7 @@ export function Dashboard() {
       void refreshProjects();
       toast.success("短链已创建");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't create link");
+      toast.error(err instanceof ApiError ? err.message : "创建短链失败");
     } finally {
       setQuickSubmitting(false);
     }
@@ -166,7 +166,7 @@ export function Dashboard() {
         { isActive: !link.isActive },
       );
       upsert(updated);
-      toast.success(updated.isActive ? "短链已启用" : "Link deactivated");
+      toast.success(updated.isActive ? "短链已启用" : "短链已停用");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     }
@@ -174,9 +174,9 @@ export function Dashboard() {
 
   async function remove(link: LinkDTO) {
     const ok = await confirm({
-      title: `Delete /${link.slug}?`,
-      description: "This can't be undone.",
-      confirmLabel: "Delete",
+      title: `删除 /${link.slug}？`,
+      description: "此操作无法撤销。",
+      confirmLabel: "删除",
       destructive: true,
     });
     if (!ok) return;
@@ -203,7 +203,7 @@ export function Dashboard() {
           />
           {selected && (
             <span className="hidden whitespace-nowrap text-sm text-muted-foreground sm:inline">
-              {formatNumber(selected.linkCount)} {selected.linkCount === 1 ? "link" : "links"}
+              {formatNumber(selected.linkCount)} 条短链
             </span>
           )}
         </div>
@@ -252,7 +252,7 @@ export function Dashboard() {
         </form>
         {quickUrl.trim() && !quickValid && (
           <p className="px-1 text-xs text-amber-600">
-            Enter a valid link, e.g. example.com — we’ll add https:// for you.
+            请输入有效链接，例如 example.com——我们会自动为你补上 https://。
           </p>
         )}
       </div>
@@ -290,7 +290,7 @@ export function Dashboard() {
       ) : links.length === 0 ? (
         search ? (
           <p className="rounded-xl border border-dashed py-16 text-center text-sm text-muted-foreground">
-            No links match “{search}”.
+            没有与“{search}”匹配的短链。
           </p>
         ) : (
           <EmptyState onCreate={() => navigate("/dashboard/links/new")} />
@@ -319,7 +319,7 @@ export function Dashboard() {
                   >
                     /{link.slug}
                   </a>
-                  {!link.isActive && <Badge variant="muted">Inactive</Badge>}
+                  {!link.isActive && <Badge variant="muted">已停用</Badge>}
                 </div>
                 <div className="truncate text-sm text-muted-foreground">
                   {link.destination}
@@ -345,7 +345,7 @@ export function Dashboard() {
 
               <div className="hidden flex-col items-end text-xs text-muted-foreground sm:flex">
                 <span className="font-semibold text-foreground">
-                  {formatNumber(link.clickCount)} clicks
+                  {formatNumber(link.clickCount)} 次点击
                 </span>
                 <span>{timeAgo(link.createdAt)}</span>
               </div>
@@ -354,12 +354,12 @@ export function Dashboard() {
                   obvious, large tap target (≥44px). */}
               <CopyButton
                 value={link.shortUrl}
-                label="Copy"
+                label="复制"
                 variant="secondary"
                 className="min-h-11"
               />
 
-              <Hint label="Edit">
+              <Hint label="编辑">
                 <Button
                   variant="ghost"
                   aria-label="编辑短链"
@@ -390,7 +390,7 @@ export function Dashboard() {
                     className={link.isActive ? "text-amber-600 focus:text-amber-600" : undefined}
                   >
                     {link.isActive ? <PowerOff /> : <Power />}
-                    {link.isActive ? "Deactivate link" : "启用短链"}
+                    {link.isActive ? "停用短链" : "启用短链"}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
@@ -405,7 +405,7 @@ export function Dashboard() {
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <a href={link.shortUrl} target="_blank" rel="noreferrer">
-                      <ExternalLink /> Open link
+                      <ExternalLink /> 打开短链
                     </a>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -463,7 +463,7 @@ function EmptyState({ onCreate }: { onCreate: () => void }) {
       </div>
       <h3 className="mt-4 font-semibold">暂无短链</h3>
       <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-        Create your first short link and start tracking clicks.
+        创建你的第一条短链，开始追踪点击。
       </p>
       <Button className="mt-6" onClick={onCreate}>
         <Plus /> 新建短链

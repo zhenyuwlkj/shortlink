@@ -173,14 +173,14 @@ async function resolveLinkDomain(
     .where(eq(domains.id, domainId))
     .limit(1);
   const d = r[0];
-  if (!d || d.userId !== userId) return { error: "That domain isn’t available" };
+  if (!d || d.userId !== userId) return { error: "该域名不可用" };
   // Allowlist the two "ready" states (active = Cloudflare-for-SaaS, verified =
   // DNS) instead of only rejecting the literal "pending". Every other Cloudflare
   // status (pending_validation, pending_deployment, blocked, moved, …) means the
   // host isn't actually routing yet, so a link created on it would dead-end. This
   // matches the cleanup cron, which treats only active/verified as done.
   if (d.status !== "verified" && d.status !== "active") {
-    return { error: "Verify that domain before using it" };
+    return { error: "请先验证该域名再使用" };
   }
   return { hostname: d.hostname };
 }
@@ -326,23 +326,23 @@ route.post("/", zValidator("json", createLinkSchema), async (c) => {
   // and a per-user link quota.
   const settings = await getAllSettings(db, schema);
   if (isBlockedDestination(input.destination, blockedDomainsFrom(settings))) {
-    return c.json({ error: "That destination domain isn’t allowed" }, 400);
+    return c.json({ error: "不允许使用该目标域名" }, 400);
   }
   if (
     input.geoRules?.some((r) =>
       isBlockedDestination(r.url, blockedDomainsFrom(settings)),
     )
   ) {
-    return c.json({ error: "A country-routing destination domain isn’t allowed" }, 400);
+    return c.json({ error: "不允许使用该国家/地区分流目标域名" }, 400);
   }
   const blockedDeep = [input.iosUrl, input.androidUrl, input.desktopUrl].filter(
     (u): u is string => typeof u === "string" && u.length > 0,
   );
   if (blockedDeep.some((u) => isBlockedDestination(u, blockedDomainsFrom(settings)))) {
-    return c.json({ error: "A device-specific destination domain isn’t allowed" }, 400);
+    return c.json({ error: "不允许使用该设备专属目标域名" }, 400);
   }
   if (input.slug && extraReservedFrom(settings).includes(input.slug.toLowerCase())) {
-    return c.json({ error: "That custom alias is reserved" }, 400);
+    return c.json({ error: "该自定义后缀为保留字" }, 400);
   }
   const maxLinks = maxLinksPerUserFrom(settings);
   if (maxLinks > 0) {
@@ -351,12 +351,12 @@ route.post("/", zValidator("json", createLinkSchema), async (c) => {
       .from(links)
       .where(eq(links.userId, user.id));
     if (Number(n) >= maxLinks) {
-      return c.json({ error: `You’ve reached your link limit (${maxLinks})` }, 409);
+      return c.json({ error: `已达到短链数量上限（${maxLinks}）` }, 409);
     }
   }
   // Throttle bursts of link creation per user (spam protection).
   if (await isRateLimited(c.env, `create:${user.id}`, createRateLimitFrom(settings), 3600)) {
-    return c.json({ error: "You’re creating links too quickly — please slow down" }, 429);
+    return c.json({ error: "创建短链过于频繁，请放慢速度" }, 429);
   }
 
   // Resolve which domain the back-half lives on (the default host, or one of the
@@ -407,18 +407,18 @@ route.post("/", zValidator("json", createLinkSchema), async (c) => {
   const base = await shortOrigin(c.env);
   if (input.slug) {
     if (!isValidCustomSlug(input.slug)) {
-      return c.json({ error: "That custom alias isn't allowed" }, 400);
+      return c.json({ error: "不允许使用该自定义后缀" }, 400);
     }
     // Per-domain uniqueness spans both live back-halves and retired aliases.
     if (await slugTaken(db, schema, domainId, input.slug)) {
-      return c.json({ error: "That custom alias is already taken" }, 409);
+      return c.json({ error: "该自定义后缀已被占用" }, 409);
     }
     try {
       const row = await insertOne(input.slug);
       return c.json({ link: toLinkDTO(base, row, domainHost) }, 201);
     } catch (e) {
       if (isUniqueViolation(e)) {
-        return c.json({ error: "That custom alias is already taken" }, 409);
+        return c.json({ error: "该自定义后缀已被占用" }, 409);
       }
       throw e;
     }
@@ -436,7 +436,7 @@ route.post("/", zValidator("json", createLinkSchema), async (c) => {
       throw e;
     }
   }
-  return c.json({ error: "Could not generate a unique slug, please retry" }, 500);
+  return c.json({ error: "未能生成唯一的短链后缀，请重试" }, 500);
 });
 
 // BULK IMPORT — create many links at once. Each row is independent: invalid rows
@@ -470,11 +470,11 @@ route.post("/import", zValidator("json", bulkImportSchema), async (c) => {
     const r = rows[i];
     try {
       if (maxLinks > 0 && total >= maxLinks) {
-        fail(i, r.destination, `Link limit (${maxLinks}) reached`);
+        fail(i, r.destination, `已达到短链数量上限（${maxLinks}）`);
         continue;
       }
       if (isBlockedDestination(r.destination, blocked)) {
-        fail(i, r.destination, "Destination domain isn’t allowed");
+        fail(i, r.destination, "不允许使用该目标域名");
         continue;
       }
       const dom = await resolveLinkDomain(db, schema, user.id, r.domainId);
@@ -487,11 +487,11 @@ route.post("/import", zValidator("json", bulkImportSchema), async (c) => {
       let slug = r.slug;
       if (slug) {
         if (!isValidCustomSlug(slug) || reserved.includes(slug.toLowerCase())) {
-          fail(i, r.destination, "That alias isn’t allowed");
+          fail(i, r.destination, "不允许使用该后缀");
           continue;
         }
         if (await slugTaken(db, schema, domainId, slug)) {
-          fail(i, r.destination, "That alias is already taken");
+          fail(i, r.destination, "该后缀已被占用");
           continue;
         }
       } else {
@@ -521,7 +521,7 @@ route.post("/import", zValidator("json", bulkImportSchema), async (c) => {
       created.push(toLinkDTO(base, row, dom.hostname));
       total++;
     } catch (e) {
-      fail(i, r.destination, isUniqueViolation(e) ? "That alias is already taken" : "Failed to create");
+      fail(i, r.destination, isUniqueViolation(e) ? "该后缀已被占用" : "创建失败");
     }
   }
 
@@ -537,7 +537,7 @@ route.get("/meta", async (c) => {
     const u = new URL(url);
     if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("scheme");
   } catch {
-    return c.json({ error: "Enter a valid URL first" }, 400);
+    return c.json({ error: "请先输入有效的 URL" }, 400);
   }
   return c.json({ meta: await fetchMeta(c.env, url) });
 });
@@ -619,7 +619,7 @@ route.get("/slug-check", zValidator("query", slugCheckSchema), async (c) => {
 
 route.get("/:id", async (c) => {
   const row = await getOwnedLink(c);
-  if (!row) return c.json({ error: "Not found" }, 404);
+  if (!row) return c.json({ error: "未找到" }, 404);
   const [host, base] = await Promise.all([
     hostFor(c.var.db, c.var.schema, row.domainId),
     shortOrigin(c.env),
@@ -630,7 +630,7 @@ route.get("/:id", async (c) => {
 // History: a link's retired back-halves (still redirecting), newest first.
 route.get("/:id/aliases", async (c) => {
   const link = await getOwnedLink(c);
-  if (!link) return c.json({ error: "Not found" }, 404);
+  if (!link) return c.json({ error: "未找到" }, 404);
   const { linkAliases, domains } = c.var.schema;
   const [rows, base] = await Promise.all([
     c.var.db
@@ -661,7 +661,7 @@ route.get("/:id/aliases", async (c) => {
 // STATS (owner or admin)
 route.get("/:id/stats", async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const user = c.var.user!;
   const { links } = c.var.schema;
 
@@ -677,7 +677,7 @@ route.get("/:id/stats", async (c) => {
   const link = rows[0];
   // 404 for not-found AND not-owned, so existence is never confirmed.
   if (!link || (link.userId !== user.id && user.role !== "admin")) {
-    return c.json({ error: "Not found" }, 404);
+    return c.json({ error: "未找到" }, 404);
   }
 
   const useRollups =
@@ -698,7 +698,7 @@ route.get("/:id/stats", async (c) => {
 // ACTIVITY — the most recent human clicks, for the live feed on the stats page.
 route.get("/:id/activity", async (c) => {
   const link = await getOwnedLink(c);
-  if (!link) return c.json({ error: "Not found" }, 404);
+  if (!link) return c.json({ error: "未找到" }, 404);
   const { clicks } = c.var.schema;
   const rows = await c.var.db
     .select({
@@ -723,9 +723,9 @@ route.get("/:id/activity", async (c) => {
 // per-request CPU within budget). Owner-only, like the activity feed.
 route.get("/:id/clicks.csv", async (c) => {
   const link = await getOwnedLink(c);
-  if (!link) return c.json({ error: "Not found" }, 404);
+  if (!link) return c.json({ error: "未找到" }, 404);
   const cap = exportMaxRowsFrom(await getAllSettings(c.var.db, c.var.schema));
-  if (cap <= 0) return c.json({ error: "Export is disabled" }, 403);
+  if (cap <= 0) return c.json({ error: "导出功能已停用" }, 403);
 
   const { clicks } = c.var.schema;
   const range = parseRange(c.req.query("range"));
@@ -749,7 +749,7 @@ route.get("/:id/clicks.csv", async (c) => {
     .limit(cap);
 
   const csv = toCsv(
-    ["time", "country", "referrer", "device", "os", "browser", "bot"],
+    ["时间", "国家/地区", "来源", "设备", "操作系统", "浏览器", "是否机器人"],
     rows.map((r) => [
       r.at.toISOString(),
       r.country,
@@ -774,7 +774,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
   const { links, linkAliases } = schema;
   const user = c.var.user!;
   const existing = await getOwnedLink(c);
-  if (!existing) return c.json({ error: "Not found" }, 404);
+  if (!existing) return c.json({ error: "未找到" }, 404);
 
   const input = c.req.valid("json");
 
@@ -789,7 +789,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
   let targetSlug = existing.slug;
   if (input.slug !== undefined && input.slug !== existing.slug) {
     if (!isValidCustomSlug(input.slug)) {
-      return c.json({ error: "That custom alias isn't allowed" }, 400);
+      return c.json({ error: "不允许使用该自定义后缀" }, 400);
     }
     targetSlug = input.slug;
   }
@@ -803,10 +803,10 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
       targetSlug !== existing.slug &&
       extraReservedFrom(settings).includes(targetSlug.toLowerCase())
     ) {
-      return c.json({ error: "That custom alias is reserved" }, 400);
+      return c.json({ error: "该自定义后缀为保留字" }, 400);
     }
     if (await slugTaken(db, schema, targetDomainId, targetSlug, existing.id)) {
-      return c.json({ error: "That custom alias is already taken" }, 409);
+      return c.json({ error: "该自定义后缀已被占用" }, 409);
     }
     // Cap how many times a link's back-half may change. Reverting to one of this
     // link's own retired back-halves doesn't use up a new change.
@@ -833,7 +833,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
           .where(eq(linkAliases.linkId, existing.id));
         if (Number(n) >= cap) {
           return c.json(
-            { error: `This link’s back-half can be changed at most ${cap} times` },
+            { error: `这条短链的后缀最多可修改 ${cap} 次` },
             409,
           );
         }
@@ -847,7 +847,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
   if (input.destination !== undefined) {
     settings ??= await getAllSettings(db, schema);
     if (isBlockedDestination(input.destination, blockedDomainsFrom(settings))) {
-      return c.json({ error: "That destination domain isn’t allowed" }, 400);
+      return c.json({ error: "不允许使用该目标域名" }, 400);
     }
   }
   if (input.geoRules !== undefined && input.geoRules.length > 0) {
@@ -857,7 +857,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
         isBlockedDestination(r.url, blockedDomainsFrom(settings!)),
       )
     ) {
-      return c.json({ error: "A country-routing destination domain isn’t allowed" }, 400);
+      return c.json({ error: "不允许使用该国家/地区分流目标域名" }, 400);
     }
   }
 
@@ -868,7 +868,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
     if (deep.length > 0) {
       settings ??= await getAllSettings(db, schema);
       if (deep.some((u) => isBlockedDestination(u, blockedDomainsFrom(settings!)))) {
-        return c.json({ error: "A device-specific destination domain isn’t allowed" }, 400);
+        return c.json({ error: "不允许使用该设备专属目标域名" }, 400);
       }
     }
   }
@@ -915,7 +915,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
     )[0];
   } catch (e) {
     if (isUniqueViolation(e)) {
-      return c.json({ error: "That custom alias is already taken" }, 409);
+      return c.json({ error: "该自定义后缀已被占用" }, 409);
     }
     throw e;
   }
@@ -962,7 +962,7 @@ route.patch("/:id", zValidator("json", updateLinkSchema), async (c) => {
 route.delete("/:id", async (c) => {
   const { links } = c.var.schema;
   const existing = await getOwnedLink(c);
-  if (!existing) return c.json({ error: "Not found" }, 404);
+  if (!existing) return c.json({ error: "未找到" }, 404);
   // Clear every entry point (live + aliases) before the cascade removes them.
   await purgeLinkCache(c.env, c.var.db, c.var.schema, existing);
   await c.var.db.delete(links).where(eq(links.id, existing.id));

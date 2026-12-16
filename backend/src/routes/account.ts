@@ -20,7 +20,7 @@ const route = new Hono<AppEnv>();
 route.use("*", requireAuth);
 route.use("*", async (c, next) => {
   if (!c.var.sessionId) {
-    return c.json({ error: "Manage your account from the dashboard" }, 403);
+    return c.json({ error: "请在控制台中管理你的账户" }, 403);
   }
   await next();
 });
@@ -59,7 +59,7 @@ route.get("/", async (c) => {
     .from(users)
     .where(eq(users.id, c.var.user!.id))
     .limit(1);
-  if (!row) return c.json({ error: "Not found" }, 404);
+  if (!row) return c.json({ error: "未找到" }, 404);
   const [{ n }] = await c.var.db
     .select({ n: count() })
     .from(sessions)
@@ -75,11 +75,11 @@ route.get("/", async (c) => {
 // Change password → other sessions are signed out; this one stays.
 route.patch("/password", zValidator("json", changePasswordSchema), async (c) => {
   if (await throttled(c)) {
-    return c.json({ error: "Too many attempts — please try again later" }, 429);
+    return c.json({ error: "尝试次数过多，请稍后再试" }, 429);
   }
   const { currentPassword, newPassword } = c.req.valid("json");
   if (!(await checkPassword(c, currentPassword))) {
-    return c.json({ error: "Current password is incorrect" }, 403);
+    return c.json({ error: "当前密码不正确" }, 403);
   }
   const { users, sessions } = c.var.schema;
   await c.var.db
@@ -136,7 +136,7 @@ route.get("/sessions", async (c) => {
 // what Sign out is for.
 route.delete("/sessions/:publicId", async (c) => {
   const publicId = c.req.param("publicId");
-  if (!/^[0-9a-f-]{8,64}$/i.test(publicId)) return c.json({ error: "Not found" }, 404);
+  if (!/^[0-9a-f-]{8,64}$/i.test(publicId)) return c.json({ error: "未找到" }, 404);
   const { sessions } = c.var.schema;
   const removed = await c.var.db
     .delete(sessions)
@@ -148,7 +148,7 @@ route.delete("/sessions/:publicId", async (c) => {
       ),
     )
     .returning({ id: sessions.id });
-  if (!removed[0]) return c.json({ error: "Not found" }, 404);
+  if (!removed[0]) return c.json({ error: "未找到" }, 404);
   return c.json({ ok: true });
 });
 
@@ -168,11 +168,11 @@ route.post("/sessions/revoke-others", async (c) => {
 // (Soft delete — held for the configured window, then purged by cron.)
 route.delete("/", zValidator("json", deleteAccountSchema), async (c) => {
   if (await throttled(c)) {
-    return c.json({ error: "Too many attempts — please try again later" }, 429);
+    return c.json({ error: "尝试次数过多，请稍后再试" }, 429);
   }
   const { currentPassword } = c.req.valid("json");
   if (!(await checkPassword(c, currentPassword))) {
-    return c.json({ error: "Current password is incorrect" }, 403);
+    return c.json({ error: "当前密码不正确" }, 403);
   }
   const { users } = c.var.schema;
   // The primary admin anchors the install — it can't delete itself.
@@ -183,7 +183,7 @@ route.delete("/", zValidator("json", deleteAccountSchema), async (c) => {
     .limit(1);
   if (row?.isPrimary) {
     return c.json(
-      { error: "The primary admin account can’t be deleted" },
+      { error: "主管理员账户不能删除" },
       400,
     );
   }

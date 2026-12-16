@@ -46,7 +46,7 @@ export function AdminTeam() {
     try {
       await api.patch(`/admin/users/${u.id}`, { role });
       list.patchItem((x) => x.id === u.id, (x) => ({ ...x, role }));
-      toast.success(role === "admin" ? `${u.email} is now an admin` : `${u.email} is no longer an admin`);
+      toast.success(role === "admin" ? `${u.email} 已成为管理员` : `${u.email} 已不再是管理员`);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     }
@@ -55,9 +55,9 @@ export function AdminTeam() {
   async function removeUser(u: AdminUserDTO) {
     if (
       !(await confirm({
-        title: `Delete ${u.email}?`,
+        title: `删除 ${u.email}？`,
         description: "这将删除该用户的账号和短链。",
-        confirmLabel: "Delete",
+        confirmLabel: "删除",
         destructive: true,
       }))
     )
@@ -79,11 +79,11 @@ export function AdminTeam() {
           <input
             value={list.query}
             onChange={(e) => list.setQuery(e.target.value)}
-            placeholder="Search by email…"
+            placeholder="按邮箱搜索…"
             className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-        <Button onClick={() => setAddOpen(true)}><Plus /> Add member</Button>
+        <Button onClick={() => setAddOpen(true)}><Plus /> 添加成员</Button>
       </div>
 
       {list.loading ? (
@@ -92,7 +92,7 @@ export function AdminTeam() {
         </div>
       ) : list.items.length === 0 ? (
         <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
-          No members found.
+          未找到成员。
         </p>
       ) : (
         <ul className="space-y-2">
@@ -103,11 +103,11 @@ export function AdminTeam() {
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium">{u.email}</div>
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                    <Badge variant={u.role === "admin" ? "default" : "muted"}>{u.role}</Badge>
-                    {u.isPrimary && <Badge variant="secondary">Primary</Badge>}
-                    {isSelf && <span>you</span>}
-                    <span>{u.linkCount} link{u.linkCount === 1 ? "" : "s"}</span>
-                    <span>· joined {formatDate(u.createdAt)}</span>
+                    <Badge variant={u.role === "admin" ? "default" : "muted"}>{u.role === "admin" ? "管理员" : "普通用户"}</Badge>
+                    {u.isPrimary && <Badge variant="secondary">主管理员</Badge>}
+                    {isSelf && <span>你</span>}
+                    <span>{u.linkCount} 条短链</span>
+                    <span>· 加入于 {formatDate(u.createdAt)}</span>
                   </div>
                 </div>
                 <DropdownMenu>
@@ -123,7 +123,7 @@ export function AdminTeam() {
                           )
                         }
                       >
-                        <Link2 /> View links
+                        <Link2 /> 查看短链
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem onClick={() => setResetUser(u)}><KeyRound /> 重置密码</DropdownMenuItem>
@@ -135,7 +135,7 @@ export function AdminTeam() {
                           <DropdownMenuItem onClick={() => setRole(u, "user")}><ShieldOff /> 取消管理员</DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onClick={() => removeUser(u)}><Trash2 /> Delete user</DropdownMenuItem>
+                        <DropdownMenuItem variant="destructive" onClick={() => removeUser(u)}><Trash2 /> 删除用户</DropdownMenuItem>
                       </>
                     )}
                   </DropdownMenuContent>
@@ -179,12 +179,12 @@ function AddMemberDialog({
     setSaving(true);
     try {
       const { user } = await api.post<{ user: AdminUserDTO }>("/admin/users", { email, password, role });
-      toast.success(`${user.email} added`);
+      toast.success(`已添加 ${user.email}`);
       setEmail(""); setPassword(""); setRole("user");
       onOpenChange(false);
       onAdded(user);
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't add member");
+      toast.error(err instanceof ApiError ? err.message : "添加成员失败");
     } finally {
       setSaving(false);
     }
@@ -201,7 +201,7 @@ function AddMemberDialog({
           </div>
           <div className="space-y-2">
             <Label htmlFor="m-pass">密码</Label>
-            <Input id="m-pass" type="text" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
+            <Input id="m-pass" type="text" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="至少 8 个字符" />
           </div>
           <div className="space-y-2">
             <Label>角色</Label>
@@ -209,12 +209,12 @@ function AddMemberDialog({
               {(["user", "admin"] as Role[]).map((r) => (
                 <button key={r} type="button" onClick={() => setRole(r)}
                   className={role === r ? "flex-1 rounded-md bg-card px-3 py-1.5 text-sm font-medium shadow-sm" : "flex-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground"}>
-                  {r}
+                  {r === "admin" ? "管理员" : "普通用户"}
                 </button>
               ))}
             </div>
           </div>
-          <Button type="submit" className="w-full" disabled={saving}>{saving ? "Adding…" : "Add member"}</Button>
+          <Button type="submit" className="w-full" disabled={saving}>{saving ? "添加中…" : "添加成员"}</Button>
         </form>
       </DialogContent>
     </Dialog>
@@ -237,7 +237,7 @@ function ResetPasswordDialog({
     setSaving(true);
     try {
       await api.post(`/admin/users/${user.id}/password`, { password });
-      toast.success(`Password reset — ${user.email} was signed out`);
+      toast.success(`密码已重置——${user.email} 已退出登录`);
       setPassword("");
       onOpenChange(false);
     } catch (err) {
@@ -253,14 +253,13 @@ function ResetPasswordDialog({
         <DialogHeader><DialogTitle>重置密码</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Set a new password for <span className="font-medium">{user?.email}</span>. They’ll be
-            signed out of all sessions.
+            为 <span className="font-medium">{user?.email}</span> 设置新密码。对方将退出所有会话。
           </p>
           <div className="space-y-2">
             <Label htmlFor="r-pass">新密码</Label>
-            <Input id="r-pass" type="text" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 8 characters" />
+            <Input id="r-pass" type="text" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="至少 8 个字符" />
           </div>
-          <Button type="submit" className="w-full" disabled={saving}>{saving ? "Saving…" : "重置密码"}</Button>
+          <Button type="submit" className="w-full" disabled={saving}>{saving ? "保存中…" : "重置密码"}</Button>
         </form>
       </DialogContent>
     </Dialog>

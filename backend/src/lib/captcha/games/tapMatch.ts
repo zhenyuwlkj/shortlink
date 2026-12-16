@@ -49,7 +49,7 @@ export const tapMatch: GamePlugin = {
     const secret: Secret = { correctId: subject.id };
     return {
       type: "tap-match",
-      prompt: `Tap the ${SHAPE_NAME[subjectShape]}`,
+      prompt: `点击${SHAPE_NAME[subjectShape]}`,
       payload,
       secret,
     };

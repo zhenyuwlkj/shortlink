@@ -35,10 +35,10 @@ function passwordScore(pw: string): number {
 
 const STRENGTH = [
   { label: "太短了", color: "bg-muted-foreground/30", text: "text-muted-foreground" },
-  { label: "Weak", color: "bg-red-500", text: "text-red-600" },
-  { label: "Okay", color: "bg-amber-500", text: "text-amber-600" },
-  { label: "Good", color: "bg-emerald-500", text: "text-emerald-600" },
-  { label: "Strong", color: "bg-emerald-600", text: "text-emerald-600" },
+  { label: "弱", color: "bg-red-500", text: "text-red-600" },
+  { label: "一般", color: "bg-amber-500", text: "text-amber-600" },
+  { label: "良好", color: "bg-emerald-500", text: "text-emerald-600" },
+  { label: "强", color: "bg-emerald-600", text: "text-emerald-600" },
 ];
 
 export function Register() {
@@ -104,7 +104,7 @@ export function Register() {
       <Card>
         <CardHeader>
           <CardTitle className="display text-2xl">创建账号</CardTitle>
-          <CardDescription>Start shortening links in seconds.</CardDescription>
+          <CardDescription>几秒钟即可开始生成短链。</CardDescription>
         </CardHeader>
         <CardContent>
           {closed ? (
@@ -113,7 +113,7 @@ export function Register() {
                 <LockKeyhole className="size-5" />
               </div>
               <p className="text-sm text-muted-foreground">
-                Sign-ups are currently closed. Please check back later.
+                注册目前已关闭，请稍后再来。
               </p>
             </div>
           ) : (
@@ -135,7 +135,7 @@ export function Register() {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  placeholder="you@example.com"
+                  placeholder="你的邮箱"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -180,7 +180,7 @@ export function Register() {
                     </div>
                     <p className={cn("text-xs", strength.text)} aria-live="polite">
                       {strength.label}
-                      {!longEnough && " — at least 8 characters"}
+                      {!longEnough && "——至少 8 个字符"}
                     </p>
                   </div>
                 )}
@@ -209,7 +209,7 @@ export function Register() {
                   )}
                 </div>
                 {mismatch && (
-                  <p className="text-xs text-red-600">Passwords don’t match.</p>
+                  <p className="text-xs text-red-600">两次输入的密码不一致。</p>
                 )}
               </div>
 
@@ -225,13 +225,13 @@ export function Register() {
               </Button>
 
               <p className="text-center text-xs text-muted-foreground">
-                By creating an account you agree to the{" "}
+                创建账号即表示你同意{" "}
                 <Link to="/terms" className="underline hover:text-foreground">
                   服务条款
                 </Link>{" "}
-                and{" "}
+                与{" "}
                 <Link to="/privacy" className="underline hover:text-foreground">
-                  Privacy policy
+                  隐私政策
                 </Link>
                 .
               </p>

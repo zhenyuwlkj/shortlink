@@ -128,12 +128,12 @@ export function HumanCheck({
       recRef.current = new EvidenceRecorder(ch.limits.maxEvents);
       setGame(res.game);
       setProgress({ total: res.gamesTotal, index: res.gameIndex });
-      setHint(res.status === "retry" ? "Not quite — fresh puzzle, try again" : null);
+      setHint(res.status === "retry" ? "还差一点——已换一道新题，请再试一次" : null);
       setPhase("playing");
     } catch (err) {
       if (ctl.signal.aborted) return;
       if (err instanceof ApiError && err.status === 429) {
-        setHint("Too many attempts — please wait a moment");
+        setHint("尝试次数过多，请稍等片刻");
         setPhase("error");
       } else if (remintsRef.current < 2) {
         // Challenge expired/used/raced — quietly start over with a fresh one.
@@ -196,12 +196,12 @@ export function HumanCheck({
     >
       {phase === "done" ? (
         <p className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-600" aria-live="polite">
-          <Check className="hc-pop size-3.5" /> Verified — you're human
+          <Check className="hc-pop size-3.5" /> 验证通过——你是真人
         </p>
       ) : phase === "error" ? (
         <div className="flex items-center justify-between gap-2 text-xs" aria-live="polite">
           <span className="text-muted-foreground">
-            {hint ?? "Couldn't verify — check your connection"}
+            {hint ?? "验证失败，请检查网络连接"}
           </span>
           <button
             type="button"
@@ -211,7 +211,7 @@ export function HumanCheck({
               void mint();
             }}
           >
-            Try again
+            重试
           </button>
         </div>
       ) : !game || !View || !recRef.current ? (
@@ -220,7 +220,7 @@ export function HumanCheck({
           aria-live="polite"
         >
           <Loader2 className="size-3.5 animate-spin" />
-          {phase === "submitting" ? "Checking your browser…" : "Loading check…"}
+          {phase === "submitting" ? "正在检查浏览器…" : "正在加载验证…"}
         </p>
       ) : (
         <div className="space-y-2">
@@ -263,7 +263,7 @@ export function HumanCheck({
               {!accessibleRef.current && (
                 <button
                   type="button"
-                  aria-label="Switch to a keyboard-only challenge"
+                  aria-label="切换到仅用键盘的验证"
                   className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground"
                   onClick={() => {
                     accessibleRef.current = true;
@@ -271,19 +271,19 @@ export function HumanCheck({
                     void mint();
                   }}
                 >
-                  <Keyboard className="size-3" /> Keyboard
+                  <Keyboard className="size-3" /> 键盘
                 </button>
               )}
               <button
                 type="button"
-                aria-label="Get a different puzzle"
+                aria-label="换一道题"
                 className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground"
                 onClick={() => {
                   remintsRef.current = 0;
                   void mint();
                 }}
               >
-                <Shuffle className="size-3" /> {accessibleRef.current ? "New" : "换一题"}
+                <Shuffle className="size-3" /> {"换一题"}
               </button>
             </div>
           </div>

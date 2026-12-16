@@ -86,13 +86,13 @@ export function ProjectDialog({
   async function pickLogo(file: File | undefined) {
     if (!file) return;
     if (file.size > 5_000_000) {
-      toast.error("Image is too large (max ~5MB)");
+      toast.error("图片过大（最大约 5MB）");
       return;
     }
     try {
       setLogo(await compressImage(file, 512, 0.9));
     } catch {
-      toast.error("Couldn't read that image");
+      toast.error("无法读取该图片");
     }
   }
 
@@ -145,10 +145,10 @@ export function ProjectDialog({
         {confirmDelete && project ? (
           <>
             <DialogHeader>
-              <DialogTitle>Delete “{project.name}”?</DialogTitle>
+              <DialogTitle>删除“{project.name}”？</DialogTitle>
               <DialogDescription>
                 {project.linkCount > 0
-                  ? `This project has ${project.linkCount} ${project.linkCount === 1 ? "link" : "links"}. Choose what happens to them.`
+                  ? `此项目有 ${project.linkCount} 条短链，请选择如何处理它们。`
                   : "此项目暂无短链。"}
               </DialogDescription>
             </DialogHeader>
@@ -170,7 +170,7 @@ export function ProjectDialog({
                   />
                   <span className="min-w-0 flex-1 space-y-2">
                     <label htmlFor="del-move" className="block text-sm font-medium">
-                      Move the links to another project
+                      将短链移到其他项目
                     </label>
                     <select
                       value={moveTo}
@@ -196,10 +196,10 @@ export function ProjectDialog({
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-destructive">
-                      Delete the links too
+                      同时删除这些短链
                     </span>
                     <span className="block text-xs text-muted-foreground">
-                      Permanently removes the {project.linkCount} links and their analytics.
+                      将永久删除这 {project.linkCount} 条短链及其统计数据。
                     </span>
                   </span>
                 </label>
@@ -224,11 +224,11 @@ export function ProjectDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>{isEdit ? "Edit project" : "新建项目"}</DialogTitle>
+              <DialogTitle>{isEdit ? "编辑项目" : "新建项目"}</DialogTitle>
               <DialogDescription>
                 {isEdit
                   ? "重命名或更换此项目的品牌。"
-                  : "Group links under a project with its own brand presets."}
+                  : "将短链归入项目，并使用项目专属的品牌预设。"}
               </DialogDescription>
             </DialogHeader>
 
@@ -239,7 +239,7 @@ export function ProjectDialog({
                   id="pname"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Marketing"
+                  placeholder="例如：市场推广"
                   autoFocus
                   maxLength={60}
                 />
@@ -258,7 +258,7 @@ export function ProjectDialog({
                       onClick={() => setColor("")}
                       className="text-xs text-muted-foreground hover:text-foreground"
                     >
-                      Inherit
+                      继承
                     </button>
                   )}
                 </div>
@@ -277,7 +277,7 @@ export function ProjectDialog({
                     </div>
                   )}
                   <label className="cursor-pointer rounded-lg border bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent">
-                    {logo ? "Replace" : "Upload"}
+                    {logo ? "更换" : "上传"}
                     <input
                       type="file"
                       accept="image/*"
@@ -317,7 +317,7 @@ export function ProjectDialog({
                     ))}
                   </select>
                   <p className="text-[11px] text-muted-foreground">
-                    New links in this project start on this domain.
+                    此项目的新短链将默认使用该域名。
                   </p>
                 </div>
               )}
@@ -344,7 +344,7 @@ export function ProjectDialog({
                   </DialogClose>
                   <Button type="submit" disabled={submitting}>
                     {submitting && <Loader2 className="animate-spin" />}
-                    {isEdit ? "Save" : "Create"}
+                    {isEdit ? "保存" : "创建"}
                   </Button>
                 </div>
               </DialogFooter>

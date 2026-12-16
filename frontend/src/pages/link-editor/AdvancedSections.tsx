@@ -59,13 +59,13 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
             title="活动追踪（UTM）"
             summary={
               utmCount > 0
-                ? `${utmCount} parameter${utmCount > 1 ? "s" : ""} set`
+                ? `已设置 ${utmCount} 个参数`
                 : "为流量打标，便于统计工具归因"
             }
             defaultOpen={utmCount > 0}
           >
             {!destValid && (
-              <p className="text-[11px] text-muted-foreground">Enter a valid URL above first.</p>
+              <p className="text-[11px] text-muted-foreground">请先在上方输入有效链接。</p>
             )}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {UTM_KEYS.map((k) => (
@@ -100,7 +100,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
             title="设备定向"
             summary={
               deepCount > 0
-                ? `${deepCount} platform${deepCount > 1 ? "s" : ""} routed`
+                ? `已路由 ${deepCount} 个平台`
                 : "移动端打开应用，桌面端打开网页"
             }
             defaultOpen={deepCount > 0}
@@ -118,7 +118,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                 },
                 {
                   label: "Android",
-                  sub: "Phones & tablets",
+                  sub: "手机与平板",
                   Icon: AndroidLogo,
                   chip: "bg-emerald-500/10 text-emerald-600",
                   value: androidUrl,
@@ -126,7 +126,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                   ph: "https://play.google.com/store/apps/…",
                 },
                 {
-                  label: "Desktop",
+                  label: "桌面端",
                   sub: "Windows · macOS · Linux",
                   Icon: Monitor,
                   chip: "bg-sky-500/10 text-sky-600",
@@ -155,7 +155,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                     </div>
                     {routed ? (
                       <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-600">
-                        <Check className="size-3" /> Routed
+                        <Check className="size-3" /> 已路由
                       </span>
                     ) : (
                       <span className="shrink-0 text-[10px] text-muted-foreground">使用默认值</span>
@@ -167,12 +167,12 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                     value={p.value}
                     onChange={(e) => p.set(e.target.value)}
                     className="h-9"
-                    aria-label={`${p.label} deep link URL`}
+                    aria-label={`${p.label}深链地址`}
                     aria-invalid={Boolean(p.value.trim() && !isHttpUrl(p.value))}
                   />
                   {p.value.trim() && !isHttpUrl(p.value) && (
                     <p className="mt-1.5 text-[11px] text-red-600">
-                      Must be a valid http(s) URL.
+                      必须是有效的 http(s) 链接。
                     </p>
                   )}
                 </div>
@@ -181,7 +181,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
             <div className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
               <Link2 className="mt-0.5 size-3.5 shrink-0" />
               <span>
-                Everyone else (and any platform left blank) goes to your destination above.
+                其他所有访客（以及留空的平台）将前往上方的目标链接。
               </span>
             </div>
           </Collapsible>
@@ -192,7 +192,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
             title="国家/地区路由"
             summary={
               geoRules.length > 0
-                ? `${geoRules.length} countr${geoRules.length > 1 ? "ies" : "y"} routed`
+                ? `已路由 ${geoRules.length} 个国家/地区`
                 : "按国家/地区将访客发送到不同链接"
             }
             defaultOpen={geoRules.length > 0}
@@ -216,7 +216,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                       placeholder="TH"
                       maxLength={2}
                       className="h-9 w-16 uppercase"
-                      aria-label={`Country code for rule ${i + 1}`}
+                      aria-label={`规则 ${i + 1} 的国家代码`}
                     />
                     <div className="min-w-0 flex-1">
                       <Input
@@ -229,11 +229,11 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                         }
                         placeholder="https://example.com/th"
                         className="h-9"
-                        aria-label={`Destination for rule ${i + 1}`}
+                        aria-label={`规则 ${i + 1} 的目标链接`}
                         aria-invalid={badUrl}
                       />
                       {badUrl && (
-                        <p className="mt-1 text-[11px] text-red-600">Must be a valid http(s) URL.</p>
+                        <p className="mt-1 text-[11px] text-red-600">必须是有效的 http(s) 链接。</p>
                       )}
                     </div>
                     <Button
@@ -242,7 +242,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                       size="icon"
                       className="size-9 shrink-0 text-muted-foreground"
                       onClick={() => setGeoRules(geoRules.filter((_, j) => j !== i))}
-                      aria-label={`Remove rule ${i + 1}`}
+                      aria-label={`移除规则 ${i + 1}`}
                     >
                       <Trash2 className="size-4" />
                     </Button>
@@ -256,15 +256,14 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                   size="sm"
                   onClick={() => setGeoRules([...geoRules, { country: "", url: "" }])}
                 >
-                  <Plus className="size-4" /> Add country
+                  <Plus className="size-4" /> 添加国家/地区
                 </Button>
               )}
             </div>
             <div className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2 text-[11px] text-muted-foreground">
               <Globe className="mt-0.5 size-3.5 shrink-0" />
               <span>
-                Use 2-letter country codes (ISO-3166, e.g. TH, US, JP). A matching country wins over
-                device routing; everyone else uses the targets above.
+                使用 2 字母国家代码（ISO-3166，例如 TH、US、JP）。匹配的国家优先于设备路由；其他访客使用上方的目标。
               </span>
             </div>
           </Collapsible>
@@ -278,16 +277,16 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                 ? "无卡片 — 以普通链接分享"
                 : previewMode === "destination"
                   ? "取自目标页面"
-                  : "Custom branded card"
+                  : "自定义品牌卡片"
             }
             defaultOpen={previewMode !== "off"}
           >
             <div className="flex gap-1 rounded-lg bg-muted p-1">
               {(
                 [
-                  ["off", "Off"],
+                  ["off", "关闭"],
                   ["destination", "来源页面"],
-                  ["custom", "Custom"],
+                  ["custom", "自定义"],
                 ] as [PreviewMode, string][]
               ).map(([m, label]) => (
                 <button
@@ -316,15 +315,12 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                 <p className="text-[11px] text-muted-foreground">
                   {destMeta && !destMeta.image ? (
                     <>
-                      No image on <span className="font-medium">{previewDomain}</span> — we use your
-                      branded card instead, shared under{" "}
-                      <span className="font-medium">{shortHost}</span>.
+                      <span className="font-medium">{previewDomain}</span> 没有图片——我们将改用你的品牌卡片，并以{" "}
+                      <span className="font-medium">{shortHost}</span> 分享。
                     </>
                   ) : (
                     <>
-                      Auto-pulled from <span className="font-medium">{previewDomain}</span> but shared
-                      under <span className="font-medium">{shortHost}</span> — your brand stays on the
-                      card.
+                      已自动取自 <span className="font-medium">{previewDomain}</span>，但以 <span className="font-medium">{shortHost}</span> 分享——卡片上仍保留你的品牌。
                     </>
                   )}
                 </p>
@@ -358,7 +354,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                         ogSource === s ? "bg-card shadow-sm" : "text-muted-foreground",
                       )}
                     >
-                      {s === "generate" ? "Generate image" : "上传图片"}
+                      {s === "generate" ? "生成图片" : "上传图片"}
                     </button>
                   ))}
                 </div>
@@ -390,7 +386,7 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                       <img src={ogImage} alt="" className="aspect-[1.91/1] w-full rounded-lg border object-cover" />
                     ) : (
                       <div className="flex aspect-[1.91/1] w-full items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground">
-                        Recommended 1200×630
+                        推荐尺寸 1200×630
                       </div>
                     )}
                   </div>
@@ -398,13 +394,11 @@ export function AdvancedSections({ form }: { form: LinkEditorForm }) {
                 <p className="text-[11px] text-muted-foreground">
                   {ogSource === "generate" ? (
                     <>
-                      Auto-built from <span className="font-medium">{previewDomain}</span> and badged with{" "}
-                      {config.ogLabel} — type above to override.
+                      已根据 <span className="font-medium">{previewDomain}</span> 自动生成，并带上 {config.ogLabel} 标识——在上方输入可覆盖。
                     </>
                   ) : (
                     <>
-                      Badged with <span className="font-medium">{config.ogLabel}</span> and shared under{" "}
-                      <span className="font-medium">{shortHost}</span>.
+                      带上 <span className="font-medium">{config.ogLabel}</span> 标识，并以 <span className="font-medium">{shortHost}</span> 分享。
                     </>
                   )}
                 </p>

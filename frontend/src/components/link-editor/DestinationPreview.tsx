@@ -40,10 +40,10 @@ export function DestinationPreview({
         <div className="min-w-0 flex-1">
           <div className="truncate text-xs text-muted-foreground">
             <span className="font-medium text-foreground/75">{shortHost}</span>
-            {source ? <span> · via {source}</span> : null}
+            {source ? <span> · 来源 {source}</span> : null}
           </div>
           <div className="line-clamp-2 text-sm font-medium">
-            {loading && !meta ? "Loading preview…" : meta?.title || source}
+            {loading && !meta ? "正在加载预览…" : meta?.title || source}
           </div>
           {meta?.description ? (
             <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{meta.description}</div>

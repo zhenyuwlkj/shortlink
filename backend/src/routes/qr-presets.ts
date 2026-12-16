@@ -58,7 +58,7 @@ route.post("/", zValidator("json", qrPresetSchema), async (c) => {
     .from(qrPresets)
     .where(and(eq(qrPresets.userId, user.id), eq(qrPresets.projectId, projectId)));
   if (Number(n) >= MAX_PRESETS) {
-    return c.json({ error: "You've reached the preset limit for this project" }, 409);
+    return c.json({ error: "已达到该项目的预设数量上限" }, 409);
   }
 
   const row = (
@@ -73,7 +73,7 @@ route.post("/", zValidator("json", qrPresetSchema), async (c) => {
 // UPDATE (overwrite an existing preset with the current design)
 route.patch("/:id", zValidator("json", qrPresetSchema), async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const { qrPresets } = c.var.schema;
   const input = c.req.valid("json");
   const rows = await c.var.db
@@ -81,14 +81,14 @@ route.patch("/:id", zValidator("json", qrPresetSchema), async (c) => {
     .set({ name: input.name, config: input.config })
     .where(and(eq(qrPresets.id, id), eq(qrPresets.userId, c.var.user!.id)))
     .returning();
-  if (!rows[0]) return c.json({ error: "Not found" }, 404);
+  if (!rows[0]) return c.json({ error: "未找到" }, 404);
   return c.json({ preset: toDTO(rows[0]) });
 });
 
 // DELETE (own only)
 route.delete("/:id", async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const { qrPresets } = c.var.schema;
   await c.var.db
     .delete(qrPresets)

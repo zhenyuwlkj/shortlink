@@ -24,11 +24,11 @@ function ImagePicker({
 }) {
   async function pick(file: File | undefined) {
     if (!file) return;
-    if (file.size > 12_000_000) return toast.error("Image is too large (max ~12MB)");
+    if (file.size > 12_000_000) return toast.error("图片过大（最大约 12MB）");
     try {
       onChange(await compressImage(file));
     } catch {
-      toast.error("Couldn't read that image");
+      toast.error("无法读取该图片");
     }
   }
   return (
@@ -37,11 +37,11 @@ function ImagePicker({
         <img src={value} alt="" className={className ?? "size-11 rounded-lg border object-contain p-1"} />
       ) : (
         <span className={`flex items-center justify-center rounded-lg border bg-muted text-xs text-muted-foreground ${className ?? "size-11"}`}>
-          none
+          无
         </span>
       )}
       <label className="cursor-pointer rounded-lg border bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent">
-        Upload
+        上传
         <input type="file" accept="image/*" className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} />
       </label>
       {value && (
@@ -64,8 +64,8 @@ export function BrandingCard({
 }) {
   return (
     <SettingsCard
-      title="Branding & SEO"
-      description="Shown across the app, on short links and in social shares."
+      title="品牌与 SEO"
+      description="显示在应用各处、短链与社交分享中。"
       loading={loading}
     >
       {settings && <BrandingForm initial={settings} patch={patch} />}
@@ -88,7 +88,7 @@ function BrandingForm({ initial, patch }: { initial: SettingsDTO; patch: Setting
     setSaving(true);
     try {
       await patch({ appName, brandColor, logoUrl, description, ogImageUrl, indexable, twitterHandle });
-      toast.success("Branding saved");
+      toast.success("品牌设置已保存");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "更新失败");
     } finally {
@@ -112,7 +112,7 @@ function BrandingForm({ initial, patch }: { initial: SettingsDTO; patch: Setting
       </div>
       <div className="space-y-2">
         <Label htmlFor="desc">
-          描述 <span className="font-normal text-muted-foreground">(search &amp; social)</span>
+          描述 <span className="font-normal text-muted-foreground">（搜索与社交）</span>
         </Label>
         <textarea
           id="desc"
@@ -120,17 +120,17 @@ function BrandingForm({ initial, patch }: { initial: SettingsDTO; patch: Setting
           maxLength={300}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="A fast, clean URL shortener with analytics."
+          placeholder="快速、简洁的短链工具，带数据统计。"
           className="w-full rounded-lg border bg-transparent px-3 py-2 text-sm shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </div>
       <div className="space-y-2">
-        <Label>Social share image <span className="font-normal text-muted-foreground">（可选）</span></Label>
+        <Label>社交分享图片 <span className="font-normal text-muted-foreground">（可选）</span></Label>
         <ImagePicker value={ogImageUrl} onChange={setOgImageUrl} className="h-11 w-20 rounded-lg border object-cover" />
       </div>
       <div className="space-y-2">
         <Label htmlFor="twitterHandle">
-          X / Twitter handle <span className="font-normal text-muted-foreground">（可选）</span>
+          X / Twitter 账号 <span className="font-normal text-muted-foreground">（可选）</span>
         </Label>
         <Input
           id="twitterHandle"

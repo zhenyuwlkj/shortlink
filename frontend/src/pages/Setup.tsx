@@ -41,7 +41,7 @@ export function Setup() {
     e.preventDefault();
     if (submittingRef.current) return;
     if (password !== confirm) {
-      toast.error("Passwords don't match");
+      toast.error("两次输入的密码不一致");
       return;
     }
     submittingRef.current = true;
@@ -56,7 +56,7 @@ export function Setup() {
         registrationEnabled,
       });
       await Promise.all([refreshConfig(), refreshAuth()]);
-      toast.success("Setup complete — welcome!");
+      toast.success("设置完成——欢迎使用！");
       navigate("/dashboard");
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "设置失败");

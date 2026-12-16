@@ -44,7 +44,7 @@ export function PreviewRail({ form }: { form: LinkEditorForm }) {
               ? "普通链接"
               : previewMode === "destination"
                 ? "来源页面"
-                : "Custom card"}
+                : "自定义卡片"}
           </span>
         </div>
 
@@ -81,7 +81,7 @@ export function PreviewRail({ form }: { form: LinkEditorForm }) {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[11px] text-muted-foreground">{shortHost}</div>
                 <div className="line-clamp-2 text-[13px] font-medium leading-snug">
-                  {pvTitle || (destLoading ? "加载中…" : "Add a title")}
+                  {pvTitle || (destLoading ? "加载中…" : "添加标题")}
                 </div>
                 {pvDesc ? (
                   <div className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">

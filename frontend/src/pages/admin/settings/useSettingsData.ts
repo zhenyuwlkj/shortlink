@@ -20,7 +20,7 @@ export function useSettingsData() {
     api
       .get<SettingsDTO>("/admin/settings")
       .then(setSettings)
-      .catch(() => toast.error("Couldn't load settings"))
+      .catch(() => toast.error("加载设置失败"))
       .finally(() => setLoading(false));
   }, []);
 

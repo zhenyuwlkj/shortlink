@@ -116,7 +116,7 @@ route.post("/", zValidator("json", projectCreateSchema), async (c) => {
   const { projects } = c.var.schema;
   const input = c.req.valid("json");
   if (!(await ownsDomain(c, input.defaultDomainId))) {
-    return c.json({ error: "That domain isn’t available" }, 400);
+    return c.json({ error: "该域名不可用" }, 400);
   }
   const row = (
     await c.var.db
@@ -136,7 +136,7 @@ route.post("/", zValidator("json", projectCreateSchema), async (c) => {
 // UPDATE (name / color / logo)
 route.patch("/:id", zValidator("json", projectUpdateSchema), async (c) => {
   const proj = await ownedProject(c);
-  if (!proj) return c.json({ error: "Not found" }, 404);
+  if (!proj) return c.json({ error: "未找到" }, 404);
   const { projects, links } = c.var.schema;
   const input = c.req.valid("json");
 
@@ -146,7 +146,7 @@ route.patch("/:id", zValidator("json", projectUpdateSchema), async (c) => {
   if (input.logo !== undefined) patch.logo = cleanLogo(input.logo);
   if (input.defaultDomainId !== undefined) {
     if (!(await ownsDomain(c, input.defaultDomainId))) {
-      return c.json({ error: "That domain isn’t available" }, 400);
+      return c.json({ error: "该域名不可用" }, 400);
     }
     patch.defaultDomainId = input.defaultDomainId ?? null;
   }
@@ -168,7 +168,7 @@ route.patch("/:id", zValidator("json", projectUpdateSchema), async (c) => {
 // outright (?action=delete).
 route.delete("/:id", async (c) => {
   const proj = await ownedProject(c);
-  if (!proj) return c.json({ error: "Not found" }, 404);
+  if (!proj) return c.json({ error: "未找到" }, 404);
   const user = c.var.user!;
   const db = c.var.db;
   const { projects, links } = c.var.schema;
@@ -181,7 +181,7 @@ route.delete("/:id", async (c) => {
     .where(and(eq(projects.userId, user.id), ne(projects.id, proj.id)))
     .orderBy(asc(projects.createdAt));
   if (others.length === 0) {
-    return c.json({ error: "You need to keep at least one project" }, 409);
+    return c.json({ error: "至少需要保留一个项目" }, 409);
   }
 
   if (action === "delete") {

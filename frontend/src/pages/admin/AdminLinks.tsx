@@ -68,9 +68,9 @@ export function AdminLinks({
     if (
       action === "delete" &&
       !(await confirm({
-        title: `Delete ${ids.length} link${ids.length === 1 ? "" : "s"}?`,
-        description: "This can't be undone.",
-        confirmLabel: "Delete",
+        title: `删除 ${ids.length} 条短链？`,
+        description: "此操作无法撤销。",
+        confirmLabel: "删除",
         destructive: true,
       }))
     )
@@ -85,9 +85,9 @@ export function AdminLinks({
         ids.forEach((id) => list.patchItem((x) => x.id === id, (x) => ({ ...x, isActive })));
       }
       setSelected(new Set());
-      toast.success(`${ids.length} link(s) updated`);
+      toast.success(`已更新 ${ids.length} 条短链`);
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Bulk action failed");
+      toast.error(err instanceof ApiError ? err.message : "批量操作失败");
     } finally {
       setBulking(false);
     }
@@ -98,16 +98,16 @@ export function AdminLinks({
       await navigator.clipboard.writeText(l.shortUrl);
       toast.success("已复制到剪贴板");
     } catch {
-      toast.error("Couldn't copy");
+      toast.error("复制失败");
     }
   }
 
   async function remove(l: AdminLinkDTO) {
     if (
       !(await confirm({
-        title: `Delete /${l.slug}?`,
-        description: "This can't be undone.",
-        confirmLabel: "Delete",
+        title: `删除 /${l.slug}？`,
+        description: "此操作无法撤销。",
+        confirmLabel: "删除",
         destructive: true,
       }))
     )
@@ -128,10 +128,10 @@ export function AdminLinks({
       {userId && (
         <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
           <span>
-            Showing links for <span className="font-medium">{userLabel}</span>
+            正在显示 <span className="font-medium">{userLabel}</span> 的短链
           </span>
           <button onClick={onClearFilter} className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
-            <X className="size-3.5" /> Clear
+            <X className="size-3.5" /> 清除
           </button>
         </div>
       )}
@@ -142,7 +142,7 @@ export function AdminLinks({
           <input
             value={list.query}
             onChange={(e) => list.setQuery(e.target.value)}
-            placeholder="Search slug, URL, title or owner…"
+            placeholder="搜索后缀、链接、标题或所有者…"
             aria-label="搜索短链"
             className="h-10 w-full rounded-lg border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
@@ -154,18 +154,18 @@ export function AdminLinks({
         </Button>
         {list.total !== undefined && (
           <span className="text-sm text-muted-foreground">
-            {list.total.toLocaleString()} link{list.total === 1 ? "" : "s"}
+            {list.total.toLocaleString()} 条短链
           </span>
         )}
       </div>
 
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-2">
-          <span className="px-2 text-sm font-medium">{selected.size} selected</span>
-          <Button size="sm" variant="outline" disabled={bulking} onClick={() => bulk("activate")}>Activate</Button>
-          <Button size="sm" variant="outline" disabled={bulking} onClick={() => bulk("pause")}>Pause</Button>
+          <span className="px-2 text-sm font-medium">已选 {selected.size} 条</span>
+          <Button size="sm" variant="outline" disabled={bulking} onClick={() => bulk("activate")}>启用</Button>
+          <Button size="sm" variant="outline" disabled={bulking} onClick={() => bulk("pause")}>暂停</Button>
           <Button size="sm" variant="outline" disabled={bulking} onClick={() => bulk("delete")} className="text-destructive">删除</Button>
-          <button onClick={() => setSelected(new Set())} className="ml-auto px-2 text-sm text-muted-foreground hover:text-foreground">Clear</button>
+          <button onClick={() => setSelected(new Set())} className="ml-auto px-2 text-sm text-muted-foreground hover:text-foreground">清除选择</button>
         </div>
       )}
 
@@ -178,7 +178,7 @@ export function AdminLinks({
             aria-label="全选本页"
           />
           <span className="cursor-pointer hover:text-foreground" onClick={toggleAll}>
-            Select all on this page
+            全选本页
           </span>
         </div>
       )}
@@ -188,7 +188,7 @@ export function AdminLinks({
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[68px] w-full" />)}
         </div>
       ) : list.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">No links found.</p>
+        <p className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">未找到短链。</p>
       ) : (
         <ul className="space-y-2">
           {list.items.map((l) => (
@@ -202,18 +202,18 @@ export function AdminLinks({
               <Checkbox
                 checked={selected.has(l.id)}
                 onCheckedChange={() => toggle(l.id)}
-                aria-label={`Select ${l.slug}`}
+                aria-label={`选择 ${l.slug}`}
                 className="mt-0.5"
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-medium">/{l.slug}</span>
-                  {!l.isActive && <Badge variant="muted">Paused</Badge>}
+                  {!l.isActive && <Badge variant="muted">已暂停</Badge>}
                   {l.projectName && <Badge variant="secondary">{l.projectName}</Badge>}
                 </div>
                 <div className="truncate text-xs text-muted-foreground">{l.destination}</div>
                 <div className="mt-1 truncate text-xs text-muted-foreground">
-                  {l.ownerEmail} · {formatNumber(l.clickCount)} clicks · {formatDate(l.createdAt)}
+                  {l.ownerEmail} · {formatNumber(l.clickCount)} 次点击 · {formatDate(l.createdAt)}
                 </div>
               </div>
               <DropdownMenu>
@@ -229,7 +229,7 @@ export function AdminLinks({
                     try {
                       await api.patch(`/admin/links/${l.id}`, { isActive: !l.isActive });
                       list.patchItem((x) => x.id === l.id, (x) => ({ ...x, isActive: !x.isActive }));
-                      toast.success(l.isActive ? "Link paused" : "短链已启用");
+                      toast.success(l.isActive ? "短链已暂停" : "短链已启用");
                     } catch (err) { toast.error(err instanceof ApiError ? err.message : "更新失败"); }
                   }}>
                     {l.isActive ? "暂停短链" : "启用短链"}

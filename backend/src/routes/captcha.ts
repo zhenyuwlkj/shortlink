@@ -41,8 +41,8 @@ captcha.post(
     const r = await createChallenge(c, body.action, body.accessible ?? false, honeyReason);
     if (!r.ok) {
       return r.error === "rate-limited"
-        ? c.json({ error: "Too many attempts — please try again later" }, 429)
-        : c.json({ error: "Verification is not enabled" }, 409);
+        ? c.json({ error: "尝试次数过多，请稍后再试" }, 429)
+        : c.json({ error: "未启用验证" }, 409);
     }
     return c.json(r.dto);
   },
@@ -61,8 +61,8 @@ captcha.post("/verify", zValidator("json", captchaVerifySchema), async (c) => {
   const r = await submitChallenge(c, c.req.valid("json"), deception);
   if (!r.ok) {
     return r.status === 429
-      ? c.json({ error: "Too many attempts — please try again later" }, 429)
-      : c.json({ error: "Verification failed — please try again" }, 403);
+      ? c.json({ error: "尝试次数过多，请稍后再试" }, 429)
+      : c.json({ error: "验证失败，请重试" }, 403);
   }
   return c.json(r.body);
 });
@@ -93,7 +93,7 @@ for (const path of FAKE_PATHS) {
     c.executionCtx.waitUntil(recordHoneypotHit(c.env, ip).catch(() => {}));
     // Cheap per-IP cap so the decoy can't be turned into free load.
     if (await rateLimited(c.env, `hc-fake:${ip}`, 30, 60)) {
-      return c.json({ error: "Too many attempts — please try again later" }, 429);
+      return c.json({ error: "尝试次数过多，请稍后再试" }, 429);
     }
     return c.json(decoyResponse());
   });

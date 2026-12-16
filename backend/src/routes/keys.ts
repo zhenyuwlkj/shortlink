@@ -16,7 +16,7 @@ const route = new Hono<AppEnv>();
 route.use("*", requireAuth);
 route.use("*", async (c, next) => {
   if (!c.var.sessionId) {
-    return c.json({ error: "Manage API keys from the dashboard" }, 403);
+    return c.json({ error: "请在控制台中管理 API 密钥" }, 403);
   }
   await next();
 });
@@ -72,7 +72,7 @@ route.post("/", zValidator("json", apiKeyCreateSchema), async (c) => {
       .from(apiKeys)
       .where(eq(apiKeys.userId, user.id));
     if (Number(n) >= cap) {
-      return c.json({ error: `You’ve reached the API key limit (${cap})` }, 409);
+      return c.json({ error: `已达到 API 密钥数量上限（${cap}）` }, 409);
     }
   }
 
@@ -96,13 +96,13 @@ route.post("/", zValidator("json", apiKeyCreateSchema), async (c) => {
 // REVOKE — removes the key and drops its cached lookup so it stops working.
 route.delete("/:id", async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const { apiKeys } = c.var.schema;
   const removed = await c.var.db
     .delete(apiKeys)
     .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, c.var.user!.id)))
     .returning({ keyHash: apiKeys.keyHash });
-  if (!removed[0]) return c.json({ error: "Not found" }, 404);
+  if (!removed[0]) return c.json({ error: "未找到" }, 404);
   await invalidateApiKey(c.env, removed[0].keyHash);
   return c.json({ ok: true });
 });

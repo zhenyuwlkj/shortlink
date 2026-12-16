@@ -68,12 +68,12 @@ export function QrCard({
           </a>
         </Button>
         <Button type="button" variant="outline" size="sm" asChild>
-          <RouterLink to={`/links/${linkId}/qr`}>Customize</RouterLink>
+          <RouterLink to={`/links/${linkId}/qr`}>自定义</RouterLink>
         </Button>
       </div>
       <div className="space-y-1.5 border-t pt-3">
-        <span className="text-[11px] text-muted-foreground">Direct image link (SVG)</span>
-        <CopyRow value={`${origin}/qr/${slug}.svg`} label="Copy direct QR image link" />
+        <span className="text-[11px] text-muted-foreground">图片直链（SVG）</span>
+        <CopyRow value={`${origin}/qr/${slug}.svg`} label="复制二维码图片直链" />
       </div>
     </section>
   );

@@ -97,7 +97,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
-    document.title = `${config.appName} — URL Shortener`;
+    document.title = `${config.appName} — 短链工具`;
   }, [config.appName]);
 
   // Brand color is dynamic — drive the accent CSS variables from config.
@@ -111,7 +111,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
   // Keep document meta (SEO + social) in sync with branding settings.
   useEffect(() => {
     const desc =
-      config.description || `${config.appName} — a fast, clean URL shortener.`;
+      config.description || `${config.appName} — 快速、简洁的短链工具。`;
     upsertMeta("name", "description", desc);
     upsertMeta("name", "theme-color", config.brandColor);
     upsertMeta("property", "og:type", "website");

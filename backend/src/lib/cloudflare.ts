@@ -24,7 +24,7 @@ async function cf(cfg: SaasConfig, path: string, init?: RequestInit) {
     errors?: { message: string }[];
   } | null;
   if (!res.ok || !body?.success) {
-    throw new Error(body?.errors?.[0]?.message ?? `Cloudflare API error (${res.status})`);
+    throw new Error(`Cloudflare API 请求失败（${res.status}）${body?.errors?.[0]?.message ? `：${body.errors[0].message}` : ""}`);
   }
   return body.result;
 }

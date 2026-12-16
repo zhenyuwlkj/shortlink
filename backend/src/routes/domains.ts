@@ -119,7 +119,7 @@ route.post("/", zValidator("json", domainSchema), async (c) => {
     .from(domains)
     .where(eq(domains.userId, user.id));
   if (cap > 0 && existing.length >= cap) {
-    return c.json({ error: "You’ve reached the domain limit" }, 409);
+    return c.json({ error: "已达到域名数量上限" }, 409);
   }
 
   let cfHostnameId: string | null = null;
@@ -139,7 +139,7 @@ route.post("/", zValidator("json", domainSchema), async (c) => {
         return c.json(
           {
             error:
-              "Custom-domain limit reached. Raise “Max custom hostnames” in Admin → Custom domains, or remove unused domains.",
+              "已达到自定义域名上限。请在「管理 → 自定义域名」中调高「自定义主机名上限」，或移除不再使用的域名。",
           },
           409,
         );
@@ -173,7 +173,7 @@ route.post("/", zValidator("json", domainSchema), async (c) => {
     return c.json({ domain: toDTO(Boolean(saas), row) }, 201);
   } catch (e) {
     if (saas && cfHostnameId) await deleteCustomHostname(saas, cfHostnameId).catch(() => {});
-    if (isUniqueViolation(e)) return c.json({ error: "That domain is already added" }, 409);
+    if (isUniqueViolation(e)) return c.json({ error: "该域名已添加" }, 409);
     throw e;
   }
 });
@@ -181,7 +181,7 @@ route.post("/", zValidator("json", domainSchema), async (c) => {
 // CHECK — SaaS: poll Cloudflare. DNS: verify the TXT record.
 route.post("/:id/check", async (c) => {
   const row = await ownedDomain(c);
-  if (!row) return c.json({ error: "Not found" }, 404);
+  if (!row) return c.json({ error: "未找到" }, 404);
   const { domains } = c.var.schema;
   const saas = await loadSaas(c);
 
@@ -204,7 +204,7 @@ route.post("/:id/check", async (c) => {
   if (row.status === "verified") return c.json({ domain: toDTO(false, row) });
   const ok = await checkTxtVerification(row.hostname, row.verifyToken);
   if (!ok) {
-    return c.json({ error: "TXT record not found yet — DNS can take a few minutes" }, 400);
+    return c.json({ error: "尚未查到 TXT 记录，DNS 生效可能需要几分钟" }, 400);
   }
   const updated = (
     await c.var.db
@@ -219,7 +219,7 @@ route.post("/:id/check", async (c) => {
 // DELETE
 route.delete("/:id", async (c) => {
   const row = await ownedDomain(c);
-  if (!row) return c.json({ error: "Not found" }, 404);
+  if (!row) return c.json({ error: "未找到" }, 404);
   const { domains } = c.var.schema;
   // A domain can't be removed while links still point at it (FK). Surface that
   // as a clear message instead of a 500.
@@ -228,7 +228,7 @@ route.delete("/:id", async (c) => {
   } catch (e) {
     if (isForeignKeyViolation(e)) {
       return c.json(
-        { error: "Move or delete this domain’s links before removing it" },
+        { error: "移除该域名前，请先移动或删除其下的短链" },
         409,
       );
     }

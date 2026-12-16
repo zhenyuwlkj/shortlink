@@ -48,7 +48,7 @@ export const sortThree: GamePlugin = {
     const secret: Secret = { order: pieces.map((p) => p.id) };
     return {
       type: "sort-3",
-      prompt: `Tap the ${SHAPE_NAME[subjectShape]}s from smallest to largest`,
+      prompt: `按从小到大的顺序点击${SHAPE_NAME[subjectShape]}`,
       payload,
       secret,
     };

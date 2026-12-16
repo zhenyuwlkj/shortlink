@@ -2,6 +2,11 @@ import { z } from "zod";
 import { DEFAULT_BRAND_COLOR } from "@shared/defaults";
 import { POOL_GAME_TYPES } from "@shared/captcha";
 
+// Default zod messages (type/length/format failures without a custom message
+// below) are returned to the frontend as-is — localise them to Simplified
+// Chinese. Custom messages in this file are already Chinese.
+z.config(z.locales.zhCN());
+
 const httpUrl = z
   .string()
   .trim()
@@ -14,29 +19,29 @@ const httpUrl = z
     } catch {
       return false;
     }
-  }, "Destination must be a valid http(s) URL");
+  }, "目标地址必须是有效的 http(s) URL");
 
 const slugField = z
   .string()
   .trim()
-  .regex(/^[a-zA-Z0-9_-]{3,32}$/, "3–32 characters: letters, numbers, - or _");
+  .regex(/^[a-zA-Z0-9_-]{3,32}$/, "需为 3–32 个字符：字母、数字、- 或 _");
 
 const isoDate = z
   .string()
-  .refine((v) => !Number.isNaN(Date.parse(v)), "Invalid date");
+  .refine((v) => !Number.isNaN(Date.parse(v)), "日期无效");
 
 const emailField = z.string().trim().toLowerCase().email().max(254);
-const passwordField = z.string().min(8, "Use at least 8 characters").max(200);
+const passwordField = z.string().min(8, "至少使用 8 个字符").max(200);
 const appName = z.string().trim().min(1).max(40);
 const brandColor = z
   .string()
-  .regex(/^#[0-9a-fA-F]{6}$/, "Use a 6-digit hex color");
+  .regex(/^#[0-9a-fA-F]{6}$/, "请使用 6 位十六进制颜色值");
 // A data URL (uploaded image) or a plain URL. Images are downscaled in the
 // browser before upload, so this is a safety ceiling, not the expected size —
 // base64 inflates bytes ~1.37×, so keep generous headroom over the raw file.
 const longText = z
   .string()
-  .max(800_000, "Image is too large — please use a smaller file");
+  .max(800_000, "图片过大，请使用更小的文件");
 const description = z.string().trim().max(300);
 
 // Human-check fields sent with sign-in and sign-up when the admin enables it:
@@ -110,7 +115,7 @@ export const settingsSchema = z
     twitterHandle: z
       .string()
       .trim()
-      .regex(/^(@?\w{1,15})?$/, "Use a handle like @acme")
+      .regex(/^(@?\w{1,15})?$/, "请使用类似 @acme 的账号名")
       .optional(),
     blockedDomains: z.array(z.string().trim().max(253)).max(1000).optional(),
     extraReserved: z.array(z.string().trim().max(64)).max(1000).optional(),
@@ -195,7 +200,7 @@ export const settingsSchema = z
     ogAccent: z
       .string()
       .trim()
-      .regex(/^(#[0-9a-fA-F]{6})?$/, "Use a 6-digit hex color")
+      .regex(/^(#[0-9a-fA-F]{6})?$/, "请使用 6 位十六进制颜色值")
       .optional(),
     // Branded no-JS pages — admin-editable copy (every field optional; missing
     // ones fall back to shared/defaults.ts via brandCopyFrom).
@@ -240,17 +245,17 @@ export const settingsSchema = z
                 // No scheme (relative) or http/https/mailto only — block
                 // javascript:/data:/vbscript: so the footer link can't run code.
                 return !scheme || /^(https?|mailto)$/i.test(scheme[1]);
-              }, "Support link must be http(s) or mailto")
+              }, "支持链接必须是 http(s) 或 mailto 链接")
               .optional(),
           })
           .optional(),
       })
       .optional(),
   })
-  .refine((v) => Object.keys(v).length > 0, "No settings provided");
+  .refine((v) => Object.keys(v).length > 0, "未提供任何设置");
 
 export const apiKeyCreateSchema = z.object({
-  name: z.string().trim().min(1, "Give the key a name").max(40),
+  name: z.string().trim().min(1, "请为密钥填写名称").max(40),
 });
 
 // --- Human check v3 (interactive game CAPTCHA) --------------------------------
@@ -321,7 +326,7 @@ export const qrPresetSchema = z.object({
   name: z.string().trim().min(1).max(40),
   config: z
     .record(z.string(), z.unknown())
-    .refine((c) => JSON.stringify(c).length < 600_000, "Preset is too large"),
+    .refine((c) => JSON.stringify(c).length < 600_000, "预设内容过大"),
   projectId: z.string().uuid().optional(),
 });
 
@@ -341,7 +346,7 @@ export const domainSchema = z.object({
     )
     .refine(
       (v) => v.length <= 253 && /^(?!-)[a-z0-9-]{1,63}(\.[a-z0-9-]{1,63})+$/.test(v),
-      "Enter a valid domain like go.example.com",
+      "请输入有效的域名，例如 go.example.com",
     ),
 });
 
@@ -351,7 +356,7 @@ export const assetUploadSchema = z.object({
     .string()
     .regex(
       /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/,
-      "Must be a base64 image",
+      "必须是 base64 编码的图片",
     )
     .max(800_000),
 });
@@ -365,11 +370,11 @@ const ogImage = longText.nullable();
 // a JS interstitial, which we avoid to keep the redirect clean and instant.
 const deepLink = httpUrl.nullable();
 // A link password: a non-empty string to set, or null to remove the gate.
-const linkPassword = z.string().min(1, "Password can’t be empty").max(200).nullable();
+const linkPassword = z.string().min(1, "密码不能为空").max(200).nullable();
 // Saved QR design (a QrCfg object), or null to reset to the default.
 const qrConfigField = z
   .record(z.string(), z.unknown())
-  .refine((c) => JSON.stringify(c).length < 600_000, "QR design is too large")
+  .refine((c) => JSON.stringify(c).length < 600_000, "二维码设计内容过大")
   .nullable();
 
 // Free-form labels: trimmed, de-duplicated, capped in count and length.
@@ -387,7 +392,7 @@ const linkDomainId = z.string().uuid().nullable();
 const countryCode = z
   .string()
   .trim()
-  .regex(/^[A-Za-z]{2}$/, "Country must be a 2-letter code")
+  .regex(/^[A-Za-z]{2}$/, "国家/地区须为 2 个字母的代码")
   .transform((s) => s.toUpperCase());
 
 const geoRulesField = z
@@ -483,4 +488,4 @@ export const projectUpdateSchema = z
     logo: longText.nullable().optional(),
     defaultDomainId: z.string().uuid().nullable().optional(),
   })
-  .refine((v) => Object.keys(v).length > 0, "No changes provided");
+  .refine((v) => Object.keys(v).length > 0, "未提供任何更改");

@@ -21,7 +21,7 @@ export function AliasRow({ alias }: { alias: LinkAliasDTO }) {
       </span>
       <button
         type="button"
-        aria-label="Copy old short link"
+        aria-label="复制旧短链"
         onClick={() => {
           void navigator.clipboard.writeText(alias.shortUrl);
           setCopied(true);
@@ -30,7 +30,7 @@ export function AliasRow({ alias }: { alias: LinkAliasDTO }) {
         className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
-        <span>{copied ? "Copied" : "Copy"}</span>
+        <span>{copied ? "已复制" : "复制"}</span>
       </button>
     </li>
   );

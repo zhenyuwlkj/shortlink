@@ -98,8 +98,9 @@ function shapeOf(o: Obj): string {
 }
 
 function promptShape(prompt: string): string {
-  for (const s of ["triangle", "hexagon", "star", "heart", "diamond", "square", "circle", "plus"]) {
-    if (prompt.toLowerCase().includes(s)) return s;
+  const zh: Record<string, string> = { "三角形": "triangle", "六边形": "hexagon", "星形": "star", "心形": "heart", "菱形": "diamond", "正方形": "square", "圆形": "circle", "十字形": "plus" };
+  for (const [name, s] of Object.entries(zh)) {
+    if (prompt.includes(name)) return s;
   }
   return "";
 }

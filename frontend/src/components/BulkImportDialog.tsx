@@ -96,7 +96,7 @@ export function BulkImportDialog({
   async function run() {
     if (rows.length === 0) return;
     if (rows.length > 500) {
-      toast.error("Up to 500 links per import");
+      toast.error("每次导入最多 500 条短链");
       return;
     }
     setBusy(true);
@@ -107,9 +107,9 @@ export function BulkImportDialog({
       });
       setResult(res);
       if (res.created.length) onImported();
-      toast.success(`Imported ${res.created.length} link${res.created.length === 1 ? "" : "s"}`);
+      toast.success(`已导入 ${res.created.length} 条短链`);
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Import failed");
+      toast.error(err instanceof ApiError ? err.message : "导入失败");
     } finally {
       setBusy(false);
     }
@@ -127,19 +127,18 @@ export function BulkImportDialog({
         <DialogHeader>
           <DialogTitle>导入短链</DialogTitle>
           <DialogDescription>
-            One link per line: <code>destination,slug,tags</code> — slug and tags optional
-            (tags separated by spaces). A bare domain gets https:// added.
+            每行一条短链：<code>destination,slug,tags</code>——slug 与标签可选（标签以空格分隔）。裸域名会自动补上 https://。
           </DialogDescription>
         </DialogHeader>
 
         {result ? (
           <div className="space-y-4">
             <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-              <span className="font-medium text-emerald-600">{result.created.length} created</span>
+              <span className="font-medium text-emerald-600">已创建 {result.created.length} 条</span>
               {result.errors.length > 0 && (
                 <span className="text-destructive">
                   {" "}
-                  · {result.errors.length} skipped
+                  · 跳过 {result.errors.length} 条
                 </span>
               )}
             </div>
@@ -158,9 +157,9 @@ export function BulkImportDialog({
             )}
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={reset}>
-                Import more
+                继续导入
               </Button>
-              <Button onClick={() => onOpenChange(false)}>Done</Button>
+              <Button onClick={() => onOpenChange(false)}>完成</Button>
             </div>
           </div>
         ) : (
@@ -172,9 +171,9 @@ export function BulkImportDialog({
                   value={domainId ?? ""}
                   onChange={(e) => setDomainId(e.target.value || null)}
                   className="h-8 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label="Domain for imported links"
+                  aria-label="导入短链使用的域名"
                 >
-                  <option value="">{shortHost} (default)</option>
+                  <option value="">{shortHost}（默认）</option>
                   {domains.map((d) => (
                     <option key={d.id} value={d.id}>
                       {d.hostname}
@@ -188,17 +187,17 @@ export function BulkImportDialog({
               onChange={(e) => setText(e.target.value)}
               rows={8}
               placeholder={"example.com/page,promo,marketing q1\nhttps://blog.site/post"}
-              aria-label="CSV link data"
+              aria-label="CSV 短链数据"
               className="w-full rounded-lg border bg-background p-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <div className="flex items-center justify-between gap-3">
               <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                 <Upload className="size-4" />
-                Upload .csv
+                上传 .csv
                 <input type="file" accept=".csv,.txt" className="sr-only" onChange={onFile} />
               </label>
               <span className="text-xs text-muted-foreground">
-                {rows.length} link{rows.length === 1 ? "" : "s"} ready
+                {rows.length} 条短链待导入
               </span>
             </div>
             <div className="flex justify-end">

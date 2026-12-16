@@ -34,13 +34,13 @@ export function RegistrationCard({
 
   return (
     <SettingsCard
-      title="Registration"
-      description="When closed, new accounts can’t be created."
+      title="注册"
+      description="关闭后将无法创建新账号。"
       loading={false}
     >
       <label className="flex cursor-pointer items-center justify-between gap-4">
         <span className="text-sm">
-          {settings?.registrationEnabled ? "Sign-ups are open" : "Sign-ups are closed"}
+          {settings?.registrationEnabled ? "注册已开放" : "注册已关闭"}
         </span>
         {loading || !settings ? (
           <Skeleton className="h-5 w-9 rounded-full" />

@@ -19,10 +19,10 @@ export function assertSessionSecret(secret: string | undefined): void {
   const bytes = secret ? new TextEncoder().encode(secret).length : 0;
   if (bytes < MIN_SECRET_BYTES) {
     throw new Error(
-      `SESSION_SECRET must be at least ${MIN_SECRET_BYTES} bytes for secure ` +
-        `cookie signing and password peppering (got ${bytes}). Generate one ` +
-        "with `openssl rand -base64 48` and set it via " +
-        "`wrangler secret put SESSION_SECRET`.",
+      `SESSION_SECRET 至少需要 ${MIN_SECRET_BYTES} 字节，才能安全地` +
+        `签名 cookie 并为密码加 pepper（当前 ${bytes} 字节）。请用 ` +
+        "`openssl rand -base64 48` 生成，并通过 " +
+        "`wrangler secret put SESSION_SECRET` 设置。",
     );
   }
   verified = true;

@@ -26,12 +26,12 @@ const AdminSettings = lazy(() =>
 );
 
 const TABS: { to: string; label: string; icon: typeof BarChart3; end?: boolean }[] = [
-  { to: "/admin", label: "Overview", icon: BarChart3, end: true },
-  { to: "/admin/analytics", label: "Analytics", icon: LineChart },
-  { to: "/admin/links", label: "Links", icon: Link2 },
-  { to: "/admin/team", label: "Team", icon: Users },
-  { to: "/admin/domains", label: "Domains", icon: Globe },
-  { to: "/admin/settings", label: "Settings", icon: Settings },
+  { to: "/admin", label: "概览", icon: BarChart3, end: true },
+  { to: "/admin/analytics", label: "数据分析", icon: LineChart },
+  { to: "/admin/links", label: "短链", icon: Link2 },
+  { to: "/admin/team", label: "成员", icon: Users },
+  { to: "/admin/domains", label: "域名", icon: Globe },
+  { to: "/admin/settings", label: "设置", icon: Settings },
 ];
 
 /** Links tab — reads an optional ?user filter (set from the Team tab) and remounts
@@ -56,7 +56,7 @@ export function Admin() {
       <div>
         <h1 className="display text-3xl">管理后台</h1>
         <p className="text-sm text-muted-foreground">
-          Monitor activity, manage every link and member, and configure the app.
+          监控动态、管理所有短链与成员，并配置应用。
         </p>
       </div>
 

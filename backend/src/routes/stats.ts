@@ -56,7 +56,7 @@ async function topList(
     .orderBy(desc(count()))
     .limit(limit);
   return rows.map((r) => ({
-    name: (r.name as string | null) ?? "Unknown",
+    name: (r.name as string | null) ?? "未知",
     count: Number(r.value),
   }));
 }
@@ -279,7 +279,7 @@ async function topListRollup(
     .groupBy(col)
     .orderBy(desc(total))
     .limit(12);
-  return rows.map((r) => ({ name: (r.name as string | null) || "Unknown", count: Number(r.value) }));
+  return rows.map((r) => ({ name: (r.name as string | null) || "未知", count: Number(r.value) }));
 }
 
 async function computeStatsFromRollups(

@@ -48,25 +48,25 @@ const CURATED = [
 ];
 
 const DOT_SHAPES: { value: DotType; label: string }[] = [
-  { value: "square", label: "Square" },
-  { value: "rounded", label: "Rounded" },
-  { value: "extra-rounded", label: "Extra rounded" },
-  { value: "dots", label: "Dots" },
-  { value: "classy", label: "Classy" },
-  { value: "classy-rounded", label: "Classy rounded" },
+  { value: "square", label: "方形" },
+  { value: "rounded", label: "圆角" },
+  { value: "extra-rounded", label: "大圆角" },
+  { value: "dots", label: "圆点" },
+  { value: "classy", label: "优雅" },
+  { value: "classy-rounded", label: "优雅圆角" },
 ];
 const FRAME_STYLES: { value: FrameStyle; label: string }[] = [
-  { value: "none", label: "None" },
-  { value: "box", label: "Border" },
-  { value: "bottom", label: "Banner below" },
-  { value: "top", label: "Banner above" },
-  { value: "pill", label: "Pill" },
-  { value: "tag", label: "Tag" },
-  { value: "ribbon", label: "Ribbon" },
-  { value: "bubble", label: "Bubble" },
-  { value: "dual", label: "Dual" },
-  { value: "ticket", label: "Ticket" },
-  { value: "underline", label: "Underline" },
+  { value: "none", label: "无" },
+  { value: "box", label: "边框" },
+  { value: "bottom", label: "下方横幅" },
+  { value: "top", label: "上方横幅" },
+  { value: "pill", label: "胶囊" },
+  { value: "tag", label: "标签" },
+  { value: "ribbon", label: "丝带" },
+  { value: "bubble", label: "气泡" },
+  { value: "dual", label: "双色" },
+  { value: "ticket", label: "票券" },
+  { value: "underline", label: "下划线" },
 ];
 
 // A realistic 21×21 QR placeholder (finder + timing patterns + dense data) so
@@ -308,7 +308,7 @@ export function QrStudio({
       await api.patch(`/links/${linkId}`, { qrConfig: cfg });
       toast.success("二维码设计已保存到此短链");
     } catch {
-      toast.error("Couldn’t save the QR design");
+      toast.error("保存二维码设计失败");
     } finally {
       setSavingLink(false);
     }
@@ -367,9 +367,9 @@ export function QrStudio({
           if (colors.length === 0) return toast.error("该图片中没有可用颜色");
           setExtracted(colors);
           setAll(colors[0]);
-          toast.success(`Pulled ${colors.length} colors`);
+          toast.success(`已提取 ${colors.length} 种颜色`);
         })
-        .catch(() => toast.error("Couldn't read that image"));
+        .catch(() => toast.error("无法读取该图片"));
     };
     reader.readAsDataURL(file);
   }
@@ -382,7 +382,7 @@ export function QrStudio({
     try {
       dataUrl = await compressImage(file, 512, 0.9);
     } catch {
-      toast.error("Couldn't read that image");
+      toast.error("无法读取该图片");
       return;
     }
     setCfg((c) => ({ ...c, logoSrc: dataUrl, logo: true }));
@@ -402,7 +402,7 @@ export function QrStudio({
         reader.readAsDataURL(blob);
       }))
       .then((dataUrl) => setCfg((c) => ({ ...c, logoSrc: dataUrl, logo: true })))
-      .catch(() => toast.error("Couldn't load that logo"));
+      .catch(() => toast.error("无法加载该标志"));
   }
 
   function deleteAsset(id: string) {
@@ -412,7 +412,7 @@ export function QrStudio({
     // doesn't silently desync from what's actually stored.
     api.delete(`/assets/${id}`).catch(() => {
       setAssets(prev);
-      toast.error("Couldn't delete that logo");
+      toast.error("删除该标志失败");
     });
   }
 
@@ -425,9 +425,9 @@ export function QrStudio({
         setActivePresetId(r.preset.id);
         setNaming(false);
         setPresetName("");
-        toast.success(`Saved “${name}”`);
+        toast.success(`已保存“${name}”`);
       })
-      .catch(() => toast.error("Couldn't save preset"));
+      .catch(() => toast.error("保存预设失败"));
   }
 
   function updatePreset() {
@@ -436,9 +436,9 @@ export function QrStudio({
     api.patch<{ preset: QrPresetDTO }>(`/qr-presets/${cur.id}`, { name: cur.name, config: { ...cfg, palette: extracted } })
       .then((r) => {
         setSaved((s) => s.map((p) => (p.id === r.preset.id ? r.preset : p)));
-        toast.success(`Updated “${cur.name}”`);
+        toast.success(`已更新“${cur.name}”`);
       })
-      .catch(() => toast.error("Couldn't update preset"));
+      .catch(() => toast.error("更新预设失败"));
   }
 
   function deletePreset(id: string) {
@@ -450,7 +450,7 @@ export function QrStudio({
     api.delete(`/qr-presets/${id}`).catch(() => {
       setSaved(prev);
       setActivePresetId(prevActive);
-      toast.error("Couldn't delete that preset");
+      toast.error("删除该预设失败");
     });
   }
 
@@ -474,7 +474,7 @@ export function QrStudio({
         downloadBlob(blob, `${downloadName}-qr.${fmt}`);
       }
     } catch {
-      toast.error("Export failed");
+      toast.error("导出失败");
     } finally {
       setBusy(false);
     }
@@ -489,7 +489,7 @@ export function QrStudio({
       window.setTimeout(() => setCopied(false), 1500);
       toast.success("已复制到剪贴板");
     } catch {
-      toast.error("Couldn't copy");
+      toast.error("复制失败");
     }
   }
 
@@ -532,8 +532,7 @@ export function QrStudio({
               disabled={savingLink}
               onClick={saveToLink}
             >
-              {savingLink ? <Loader2 className="animate-spin" /> : <Check />} Save design to this
-              link
+              {savingLink ? <Loader2 className="animate-spin" /> : <Check />} 将设计保存到此短链
             </Button>
           )}
           <button
@@ -545,14 +544,14 @@ export function QrStudio({
             }}
             className="mx-auto flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            <RotateCcw className="size-3.5" /> Reset
+            <RotateCcw className="size-3.5" /> 重置
           </button>
         </div>
       </div>
 
       {/* controls */}
       <div className="space-y-4">
-        <Section title="Frame">
+        <Section title="边框">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {frameThumbs.map((f) => (
               <button
@@ -584,17 +583,17 @@ export function QrStudio({
           {cfg.frameStyle !== "none" && (
             <>
               {showFrameText && (
-                <Field label="Text">
+                <Field label="文字">
                   <input
                     value={cfg.frameText}
                     onChange={(e) => set("frameText", e.target.value)}
                     maxLength={18}
-                    placeholder="SCAN ME"
+                    placeholder="扫码查看"
                     className="h-9 w-40 rounded-lg border bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </Field>
               )}
-              <Field label="Frame color">
+              <Field label="边框颜色">
                 <ColorPicker value={cfg.frameColor} onChange={(v) => set("frameColor", v)} presets={colorPresets} />
               </Field>
               {showFrameText && (
@@ -614,20 +613,20 @@ export function QrStudio({
           )}
         </Section>
 
-        <Section title="Color">
+        <Section title="颜色">
           <div className="flex flex-wrap items-center gap-1.5">
             {colorPresets.map((c) => (
               <Swatch key={c} color={c} active={cfg.fg.toLowerCase() === c.toLowerCase()} onClick={() => setAll(c)} />
             ))}
             <label className="ml-1 inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
-              <ImageUp className="size-3.5" /> From image
+              <ImageUp className="size-3.5" /> 从图片提取
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => onExtract(e.target.files?.[0])} />
             </label>
           </div>
 
           <div className="space-y-2 border-t pt-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-medium">Auto-match</span>
+              <span className="text-sm font-medium">自动配色</span>
               <ColorPicker value={mainColor} onChange={setAll} presets={colorPresets} />
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -649,28 +648,28 @@ export function QrStudio({
             </div>
           </div>
 
-          <Field label="Fill">
+          <Field label="填充">
             <Segmented
               value={cfg.gradient ? "gradient" : "solid"}
               onChange={(v) => set("gradient", v === "gradient")}
               options={[
-                { value: "solid", label: "Solid" },
-                { value: "gradient", label: "Gradient" },
+                { value: "solid", label: "纯色" },
+                { value: "gradient", label: "渐变" },
               ]}
             />
           </Field>
           {cfg.gradient && (
             <>
-              <Field label="Gradient to">
+              <Field label="渐变终点色">
                 <ColorPicker value={cfg.fg2} onChange={(v) => set("fg2", v)} presets={colorPresets} />
               </Field>
-              <Field label="Direction">
+              <Field label="方向">
                 <Segmented
                   value={cfg.gradientType}
                   onChange={(v) => set("gradientType", v)}
                   options={[
-                    { value: "linear", label: "Linear" },
-                    { value: "radial", label: "Radial" },
+                    { value: "linear", label: "线性" },
+                    { value: "radial", label: "径向" },
                   ]}
                 />
               </Field>
@@ -678,60 +677,60 @@ export function QrStudio({
           )}
         </Section>
 
-        <Section title="Pattern">
-          <Field label="Dots">
+        <Section title="图案">
+          <Field label="码点形状">
             <Select value={cfg.dotsType} onChange={(v) => set("dotsType", v)} options={DOT_SHAPES} />
           </Field>
-          <Field label="Eye frame">
+          <Field label="定位框形状">
             <Select
               value={cfg.cornerSquareType}
               onChange={(v) => set("cornerSquareType", v)}
               options={[
-                { value: "extra-rounded", label: "Rounded" },
-                { value: "square", label: "Square" },
-                { value: "dot", label: "Circle" },
+                { value: "extra-rounded", label: "圆角" },
+                { value: "square", label: "方形" },
+                { value: "dot", label: "圆形" },
               ]}
             />
           </Field>
-          <Field label="Eye center">
+          <Field label="定位点形状">
             <Select
               value={cfg.cornerDotType}
               onChange={(v) => set("cornerDotType", v)}
               options={[
-                { value: "square", label: "Square" },
-                { value: "dot", label: "Circle" },
+                { value: "square", label: "方形" },
+                { value: "dot", label: "圆形" },
               ]}
             />
           </Field>
-          <Field label="Eye frame color">
+          <Field label="定位框颜色">
             <ColorPicker value={cfg.cornerSquareColor} onChange={(v) => set("cornerSquareColor", v)} presets={colorPresets} />
           </Field>
-          <Field label="Eye center color">
+          <Field label="定位点颜色">
             <ColorPicker value={cfg.cornerDotColor} onChange={(v) => set("cornerDotColor", v)} presets={colorPresets} />
           </Field>
         </Section>
 
-        <Section title="Background">
-          <Field label="Transparent">
+        <Section title="背景">
+          <Field label="透明背景">
             <Switch checked={cfg.transparent} onCheckedChange={(v) => set("transparent", v)} />
           </Field>
           {!cfg.transparent && (
-            <Field label="Color">
+            <Field label="背景颜色">
               <ColorPicker value={cfg.bg} onChange={(v) => set("bg", v)} presets={["#ffffff", ...colorPresets]} />
             </Field>
           )}
         </Section>
 
-        <Section title="Logo">
+        <Section title="标志">
           <Field label="显示标志">
             <Switch checked={cfg.logo} onCheckedChange={(v) => set("logo", v)} />
           </Field>
           {cfg.logo && (
             <>
-              <Field label="Image">
+              <Field label="图片">
                 <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs font-medium hover:bg-accent">
                   <ImageUp className="size-3.5" />
-                  {cfg.logoSrc ? "Replace" : "Upload"}
+                  {cfg.logoSrc ? "更换" : "上传"}
                   <input type="file" accept="image/*" className="sr-only" onChange={(e) => onUpload(e.target.files?.[0])} />
                 </label>
               </Field>
@@ -756,7 +755,7 @@ export function QrStudio({
                         <button
                           type="button"
                           onClick={() => pickAsset(a)}
-                          title={a.name || "logo"}
+                          title={a.name || "标志"}
                           className="block size-12 overflow-hidden rounded-lg border bg-white p-1 hover:ring-2 hover:ring-ring"
                         >
                           <img src={a.url} alt="" className="size-full object-contain" />
@@ -764,7 +763,7 @@ export function QrStudio({
                         <button
                           type="button"
                           onClick={() => deleteAsset(a.id)}
-                          aria-label="Delete logo"
+                          aria-label="删除标志"
                           className="absolute -right-1.5 -top-1.5 rounded-full border bg-background p-0.5 text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
                         >
                           <X className="size-3" />
@@ -774,10 +773,10 @@ export function QrStudio({
                   </div>
                 </div>
               )}
-              <Field label="Size">
+              <Field label="大小">
                 <Range value={cfg.logoSize} min={0.1} max={0.6} step={0.05} onChange={(v) => set("logoSize", v)} format={(v) => `${Math.round(v * 100)}%`} />
               </Field>
-              <Field label="Clear dots behind">
+              <Field label="清除标志后方码点">
                 <Switch checked={cfg.hideBgDots} onCheckedChange={(v) => set("hideBgDots", v)} />
               </Field>
             </>
@@ -791,11 +790,11 @@ export function QrStudio({
               <div className="flex items-center gap-3">
                 {activePresetId && (
                   <button type="button" onClick={updatePreset} className="text-xs font-medium text-primary hover:underline">
-                    Update
+                    更新
                   </button>
                 )}
                 <button type="button" onClick={() => setNaming(true)} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
-                  <Plus className="size-3.5" /> Save new
+                  <Plus className="size-3.5" /> 保存新预设
                 </button>
               </div>
             )
@@ -807,7 +806,7 @@ export function QrStudio({
                 autoFocus
                 value={presetName}
                 onChange={(e) => setPresetName(e.target.value)}
-                placeholder="Brand / project name"
+                placeholder="品牌 / 项目名称"
                 maxLength={32}
                 className="h-8 flex-1 rounded-md border bg-background px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
@@ -831,7 +830,7 @@ export function QrStudio({
                       </span>
                       <span className="truncate text-sm font-medium">{p.name}</span>
                     </button>
-                    <button type="button" onClick={() => deletePreset(p.id)} aria-label={`Delete ${p.name}`} className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+                    <button type="button" onClick={() => deletePreset(p.id)} aria-label={`删除 ${p.name}`} className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
                       <Trash2 className="size-4" />
                     </button>
                   </div>
@@ -841,7 +840,7 @@ export function QrStudio({
           ) : (
             !naming && (
               <p className="text-xs text-muted-foreground">
-                Save a style to reuse it across links and brands — colors, frame and logo stay with it.
+                保存一种样式，即可在各短链与品牌间复用——颜色、边框与标志都会一并保留。
               </p>
             )
           )}
@@ -856,8 +855,8 @@ export function QrStudio({
           高级
         </button>
         {advanced && (
-          <Section title="Output">
-            <Field label="Error correction">
+          <Section title="导出">
+            <Field label="纠错等级">
               <Segmented
                 value={cfg.ecc}
                 onChange={(v) => set("ecc", v)}
@@ -867,7 +866,7 @@ export function QrStudio({
             <Field label="静区">
               <Range value={cfg.margin} min={0} max={40} onChange={(v) => set("margin", v)} />
             </Field>
-            <Field label="Export size">
+            <Field label="导出尺寸">
               <Segmented
                 value={String(cfg.exportSize)}
                 onChange={(v) => set("exportSize", Number(v))}

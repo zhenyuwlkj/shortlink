@@ -89,11 +89,11 @@ export function schemesFor(main: string): ColorScheme[] {
   const triad = ensureReadable(rotateHue(main, 120));
   const ink = "#15181f";
   return [
-    { id: "solid", label: "Solid", fg: base, cornerSquareColor: base, cornerDotColor: base },
-    { id: "deep", label: "Bold eyes", fg: base, cornerSquareColor: deep, cornerDotColor: deep },
-    { id: "ink", label: "Ink + accent", fg: ink, cornerSquareColor: base, cornerDotColor: base },
-    { id: "complement", label: "Complement", fg: base, cornerSquareColor: comp, cornerDotColor: comp },
-    { id: "analogous", label: "Analogous", fg: base, cornerSquareColor: anaL, cornerDotColor: anaR },
-    { id: "triad", label: "Triad", fg: base, cornerSquareColor: triad, cornerDotColor: comp },
+    { id: "solid", label: "纯色", fg: base, cornerSquareColor: base, cornerDotColor: base },
+    { id: "deep", label: "醒目定位点", fg: base, cornerSquareColor: deep, cornerDotColor: deep },
+    { id: "ink", label: "墨色 + 点缀色", fg: ink, cornerSquareColor: base, cornerDotColor: base },
+    { id: "complement", label: "互补色", fg: base, cornerSquareColor: comp, cornerDotColor: comp },
+    { id: "analogous", label: "邻近色", fg: base, cornerSquareColor: anaL, cornerDotColor: anaR },
+    { id: "triad", label: "三色搭配", fg: base, cornerSquareColor: triad, cornerDotColor: comp },
   ];
 }

@@ -230,7 +230,7 @@ admin.get("/captcha-stats", async (c) => {
   // Security Deception Monitor — rolling per-kind trap counters.
   const deception = await readDeceptionCounts(c.env);
   return c.json({
-    window: "live (unpurged challenges)",
+    window: "实时数据（尚未清理的验证）",
     total,
     active,
     done,
@@ -507,7 +507,7 @@ admin.get("/users", async (c) => {
 // Promote/demote. The primary admin can never be demoted.
 admin.patch("/users/:id", zValidator("json", updateUserRoleSchema), async (c) => {
   const id = c.req.param("id");
-  if (!id || !UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!id || !UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
 
   const { users } = c.var.schema;
   const { role } = c.req.valid("json");
@@ -517,9 +517,9 @@ admin.patch("/users/:id", zValidator("json", updateUserRoleSchema), async (c) =>
     .where(eq(users.id, id))
     .limit(1);
   const target = rows[0];
-  if (!target) return c.json({ error: "Not found" }, 404);
+  if (!target) return c.json({ error: "未找到" }, 404);
   if (target.isPrimary && role !== "admin") {
-    return c.json({ error: "The primary admin can't be demoted" }, 403);
+    return c.json({ error: "主管理员不能被降级" }, 403);
   }
 
   await c.var.db.update(users).set({ role }).where(eq(users.id, id));
@@ -675,7 +675,7 @@ admin.patch(
   zValidator("json", z.object({ isActive: z.boolean() })),
   async (c) => {
     const id = c.req.param("id");
-    if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+    if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
     const { links } = c.var.schema;
     const { isActive } = c.req.valid("json");
     const rows = await c.var.db
@@ -684,7 +684,7 @@ admin.patch(
       .where(eq(links.id, id))
       .returning();
     const row = rows[0];
-    if (!row) return c.json({ error: "Not found" }, 404);
+    if (!row) return c.json({ error: "未找到" }, 404);
     await refreshLinkCache(c.env, c.var.db, c.var.schema, row);
     return c.json({ ok: true });
   },
@@ -693,7 +693,7 @@ admin.patch(
 // Admin can delete any link.
 admin.delete("/links/:id", async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const { links } = c.var.schema;
   const existing = (
     await c.var.db
@@ -707,7 +707,7 @@ admin.delete("/links/:id", async (c) => {
       .where(eq(links.id, id))
       .limit(1)
   )[0];
-  if (!existing) return c.json({ error: "Not found" }, 404);
+  if (!existing) return c.json({ error: "未找到" }, 404);
   // Purge every entry point's cache before the cascade removes the alias rows.
   await purgeLinkCache(c.env, c.var.db, c.var.schema, existing);
   await c.var.db.delete(links).where(eq(links.id, id));
@@ -729,7 +729,7 @@ admin.post("/users", zValidator("json", createUserSchema), async (c) => {
     .where(eq(users.email, email))
     .limit(1);
   if (existing.length > 0) {
-    return c.json({ error: "A member with that email already exists" }, 409);
+    return c.json({ error: "该邮箱对应的成员已存在" }, 409);
   }
   const passwordHash = await hashPassword(password, c.env.SESSION_SECRET, pbkdf2Iterations(c.env));
   const row = (
@@ -756,7 +756,7 @@ admin.post(
   zValidator("json", resetPasswordSchema),
   async (c) => {
     const id = c.req.param("id");
-    if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+    if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
     const { users, sessions } = c.var.schema;
     const passwordHash = await hashPassword(c.req.valid("json").password, c.env.SESSION_SECRET, pbkdf2Iterations(c.env));
     const rows = await c.var.db
@@ -764,7 +764,7 @@ admin.post(
       .set({ passwordHash })
       .where(eq(users.id, id))
       .returning({ id: users.id });
-    if (!rows[0]) return c.json({ error: "Not found" }, 404);
+    if (!rows[0]) return c.json({ error: "未找到" }, 404);
     await c.var.db.delete(sessions).where(eq(sessions.userId, id));
     return c.json({ ok: true });
   },
@@ -851,7 +851,7 @@ admin.get("/export/links.csv", async (c) => {
     .orderBy(desc(links.createdAt));
 
   const csv = toCsv(
-    ["slug", "destination", "clicks", "active", "owner", "created"],
+    ["短链后缀（slug）", "目标地址", "点击数", "是否启用", "所有者", "创建时间"],
     rows.map((r) => [
       r.slug,
       r.destination,
@@ -872,7 +872,7 @@ admin.get("/export/links.csv", async (c) => {
 // and capped by the admin `exportMaxRows` setting to stay within the CPU budget.
 admin.get("/export/clicks.csv", async (c) => {
   const cap = exportMaxRowsFrom(await getAllSettings(c.var.db, c.var.schema));
-  if (cap <= 0) return c.json({ error: "Export is disabled" }, 403);
+  if (cap <= 0) return c.json({ error: "导出功能已停用" }, 403);
 
   const { clicks, links } = c.var.schema;
   const range = parseRange(c.req.query("range"));
@@ -895,7 +895,7 @@ admin.get("/export/clicks.csv", async (c) => {
     .limit(cap);
 
   const csv = toCsv(
-    ["time", "slug", "country", "referrer", "device", "os", "browser", "bot"],
+    ["时间", "短链后缀（slug）", "国家/地区", "来源", "设备", "操作系统", "浏览器", "是否机器人"],
     rows.map((r) => [
       r.at.toISOString(),
       r.slug,
@@ -974,11 +974,11 @@ admin.get("/domains", async (c) => {
 // Admin can re-check any domain's verification (Cloudflare hostname or DNS-TXT).
 admin.post("/domains/:id/check", async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const { domains } = c.var.schema;
   const rows = await c.var.db.select().from(domains).where(eq(domains.id, id)).limit(1);
   const row = rows[0];
-  if (!row) return c.json({ error: "Not found" }, 404);
+  if (!row) return c.json({ error: "未找到" }, 404);
 
   const map = await getAllSettings(c.var.db, c.var.schema);
   const saas = await saasConfigFrom(map, c.env.APP_URL, c.env.SESSION_SECRET);
@@ -1001,7 +1001,7 @@ admin.post("/domains/:id/check", async (c) => {
   }
   const ok = await checkTxtVerification(row.hostname, row.verifyToken);
   if (!ok) {
-    return c.json({ error: "TXT record not found yet — DNS can take a few minutes" }, 400);
+    return c.json({ error: "尚未查到 TXT 记录，DNS 生效可能需要几分钟" }, 400);
   }
   await c.var.db
     .update(domains)
@@ -1013,7 +1013,7 @@ admin.post("/domains/:id/check", async (c) => {
 // Admin can remove any custom domain.
 admin.delete("/domains/:id", async (c) => {
   const id = c.req.param("id");
-  if (!UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   const { domains } = c.var.schema;
   const existing = (
     await c.var.db
@@ -1022,14 +1022,14 @@ admin.delete("/domains/:id", async (c) => {
       .where(eq(domains.id, id))
       .limit(1)
   )[0];
-  if (!existing) return c.json({ error: "Not found" }, 404);
+  if (!existing) return c.json({ error: "未找到" }, 404);
   // Blocked by the FK while links still point at it — surface a clear message.
   try {
     await c.var.db.delete(domains).where(eq(domains.id, id));
   } catch (e) {
     const err = e as { code?: string; cause?: { code?: string } } | null;
     if (err?.code === "23503" || err?.cause?.code === "23503") {
-      return c.json({ error: "That domain still has links — remove them first" }, 409);
+      return c.json({ error: "该域名下仍有短链，请先移除" }, 409);
     }
     throw e;
   }
@@ -1053,9 +1053,9 @@ admin.delete("/domains/:id", async (c) => {
 // The primary admin and your own account are protected.
 admin.delete("/users/:id", async (c) => {
   const id = c.req.param("id");
-  if (!id || !UUID_RE.test(id)) return c.json({ error: "Not found" }, 404);
+  if (!id || !UUID_RE.test(id)) return c.json({ error: "未找到" }, 404);
   if (id === c.var.user!.id) {
-    return c.json({ error: "You can't delete your own account" }, 400);
+    return c.json({ error: "不能删除自己的账户" }, 400);
   }
 
   const { users } = c.var.schema;
@@ -1065,9 +1065,9 @@ admin.delete("/users/:id", async (c) => {
     .where(eq(users.id, id))
     .limit(1);
   const target = rows[0];
-  if (!target) return c.json({ error: "Not found" }, 404);
+  if (!target) return c.json({ error: "未找到" }, 404);
   if (target.isPrimary) {
-    return c.json({ error: "The primary admin can't be deleted" }, 403);
+    return c.json({ error: "主管理员不能被删除" }, 403);
   }
 
   await softDeleteUser(c.env, c.var.db, c.var.schema, id);

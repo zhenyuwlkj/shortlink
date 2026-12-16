@@ -60,7 +60,7 @@ function HowStep({ n, title, desc }: { n: number; title: string; desc: string })
   );
 }
 
-function CopyIcon({ value, label = "Copy" }: { value: string; label?: string }) {
+function CopyIcon({ value, label = "复制" }: { value: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Hint label={label}>
@@ -110,7 +110,7 @@ export function ApiKeys() {
     api
       .get<ApiKeyListDTO>("/keys")
       .then((r) => setKeys(r.keys))
-      .catch(() => toast.error("Couldn't load your API keys"));
+      .catch(() => toast.error("加载 API 密钥失败"));
   }, []);
 
   async function create(e: FormEvent) {
@@ -123,9 +123,9 @@ export function ApiKeys() {
       setReveal({ key: r.key, name: r.apiKey.name });
       setName("");
       setCreateOpen(false);
-      toast.success("API key created");
+      toast.success("API 密钥已创建");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't create the key");
+      toast.error(err instanceof ApiError ? err.message : "创建密钥失败");
     } finally {
       setCreating(false);
     }
@@ -133,18 +133,18 @@ export function ApiKeys() {
 
   async function revoke(k: ApiKeyDTO) {
     const ok = await confirm({
-      title: `Revoke "${k.name}"?`,
-      description: "Anything using this key stops working immediately.",
-      confirmLabel: "Revoke",
+      title: `吊销“${k.name}”？`,
+      description: "使用此密钥的一切都将立即停止工作。",
+      confirmLabel: "吊销",
       destructive: true,
     });
     if (!ok) return;
     try {
       await api.delete(`/keys/${k.id}`);
       setKeys((list) => (list ?? []).filter((x) => x.id !== k.id));
-      toast.success("Key revoked");
+      toast.success("密钥已吊销");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't revoke it");
+      toast.error(err instanceof ApiError ? err.message : "吊销失败");
     }
   }
 
@@ -159,25 +159,23 @@ export function ApiKeys() {
         <div className="space-y-1">
           <h1 className="display text-3xl">API 密钥</h1>
           <p className="max-w-prose text-sm text-muted-foreground">
-            Create and manage short links from your own code — same features as the
-            dashboard, authenticated with a bearer key.
+            在你自己的代码中创建和管理短链——功能与仪表盘相同，使用 Bearer 令牌认证。
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)} disabled={!config.apiEnabled}>
-          <Plus /> New key
+          <Plus /> 新建密钥
         </Button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <HowStep n={1} title="Create a key" desc="Name it after the app or script that will use it." />
-        <HowStep n={2} title="Send it as a Bearer token" desc={`Call ${origin}/api/v1 with an Authorization header.`} />
-        <HowStep n={3} title="可随时吊销" desc="Deleting a key cuts off whatever used it, instantly." />
+        <HowStep n={1} title="创建密钥" desc="以将使用它的应用或脚本命名。" />
+        <HowStep n={2} title="以 Bearer 令牌发送" desc={`调用 ${origin}/api/v1 时带上 Authorization 请求头。`} />
+        <HowStep n={3} title="可随时吊销" desc="删除密钥会立即切断使用它的一切。" />
       </div>
 
       {!config.apiEnabled && (
         <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-          The public API is currently turned off by an administrator — keys can’t be
-          created or used until it’s re-enabled.
+          公开 API 目前已被管理员关闭——重新启用前无法创建或使用密钥。
         </p>
       )}
 
@@ -187,9 +185,9 @@ export function ApiKeys() {
           <CardContent className="space-y-3 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-medium">
-                “{reveal.name}” is ready — copy the key now
+                “{reveal.name}”已就绪——请立即复制密钥
               </p>
-              <Badge variant="secondary">shown once</Badge>
+              <Badge variant="secondary">仅显示一次</Badge>
             </div>
             <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2">
               <code className="min-w-0 flex-1 break-all font-mono text-xs">{reveal.key}</code>
@@ -197,10 +195,10 @@ export function ApiKeys() {
             </div>
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-muted-foreground">
-                Store it somewhere safe — it can’t be shown again.
+                请将其妥善保存——之后无法再次显示。
               </p>
               <Button variant="outline" size="sm" onClick={() => setReveal(null)}>
-                Done
+                完成
               </Button>
             </div>
           </CardContent>
@@ -218,7 +216,7 @@ export function ApiKeys() {
           <KeyRound className="mx-auto size-7 text-muted-foreground/60" />
           <p className="mt-2 text-sm font-medium">暂无 API 密钥</p>
           <p className="text-sm text-muted-foreground">
-            Create one to start building with the API.
+            创建一个，即可开始使用 API 开发。
           </p>
         </div>
       ) : (
@@ -235,10 +233,10 @@ export function ApiKeys() {
                 </div>
               </div>
               <div className="hidden flex-col items-end text-xs text-muted-foreground sm:flex">
-                <span>{k.lastUsedAt ? `Used ${timeAgo(k.lastUsedAt)}` : "从未使用"}</span>
+                <span>{k.lastUsedAt ? `${timeAgo(k.lastUsedAt)}使用过` : "从未使用"}</span>
                 <span>创建时间 {formatDate(k.createdAt)}</span>
               </div>
-              <Hint label="Revoke">
+              <Hint label="吊销">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -259,11 +257,11 @@ export function ApiKeys() {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            Endpoints live under{" "}
+            接口位于{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
               {origin}/api/v1
             </code>{" "}
-            and accept JSON. Also available: <code className="font-mono text-xs">PATCH /links/:id</code>,{" "}
+            ，接受 JSON。另有：<code className="font-mono text-xs">PATCH /links/:id</code>、{" "}
             <code className="font-mono text-xs">DELETE /links/:id</code>,{" "}
             <code className="font-mono text-xs">GET /domains</code>,{" "}
             <code className="font-mono text-xs">GET /projects</code>.
@@ -276,12 +274,12 @@ export function ApiKeys() {
   -d '{"destination": "https://example.com", "slug": "my-link"}'`}
           />
           <CodeRow
-            label="List your links"
+            label="列出你的短链"
             code={`curl ${origin}/api/v1/links \\
   -H "Authorization: Bearer ${keyPlaceholder}"`}
           />
           <CodeRow
-            label="Analytics for a link"
+            label="查看短链统计"
             code={`curl "${origin}/api/v1/links/LINK_ID/stats?range=7d" \\
   -H "Authorization: Bearer ${keyPlaceholder}"`}
           />
@@ -290,17 +288,16 @@ export function ApiKeys() {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Connect an AI agent (MCP)</CardTitle>
+          <CardTitle className="text-base">连接 AI 智能体（MCP）</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            A built-in MCP server lets agents create, edit and analyse links with the
-            same key — point them at{" "}
+            内置 MCP 服务器让智能体用同一把密钥创建、编辑和分析短链——将其指向{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{origin}/mcp</code>.
           </p>
           {!config.mcpEnabled && (
             <p className="rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-              The MCP server is currently turned off by an administrator.
+              MCP 服务器目前已被管理员关闭。
             </p>
           )}
           <CodeRow
@@ -322,7 +319,7 @@ export function ApiKeys() {
           />
           <div className="space-y-2 pt-1">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Available tools
+              可用工具
             </p>
             <div className="flex flex-wrap gap-1.5">
               {MCP_TOOLS.map((t) => (
@@ -337,13 +334,13 @@ export function ApiKeys() {
             </div>
             <p className="flex items-center gap-3 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full bg-emerald-500" /> read
+                <span className="size-1.5 rounded-full bg-emerald-500" /> 读取
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full bg-sky-500" /> write
+                <span className="size-1.5 rounded-full bg-sky-500" /> 写入
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="size-1.5 rounded-full bg-red-500" /> destructive
+                <span className="size-1.5 rounded-full bg-red-500" /> 破坏性操作
               </span>
             </p>
           </div>
@@ -355,7 +352,7 @@ export function ApiKeys() {
           <DialogHeader>
             <DialogTitle>新建 API 密钥</DialogTitle>
             <DialogDescription>
-              Name it after what will use it — you can revoke it any time.
+              以使用它的对象命名——可随时吊销。
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={create} className="space-y-4">

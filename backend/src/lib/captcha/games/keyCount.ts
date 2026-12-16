@@ -38,7 +38,7 @@ export const keyCount: GamePlugin = {
     const secret: Secret = { sequence };
     return {
       type: "key-count",
-      prompt: `Press each arrow key as it appears — ${n} in a row`,
+      prompt: `按出现的顺序依次按下方向键，共 ${n} 次`,
       payload,
       secret,
     };

@@ -39,7 +39,7 @@ function statusBadge(status: string) {
   if (status === "active")
     return (
       <Badge variant="success">
-        <CheckCircle2 className="size-3.5" /> Live
+        <CheckCircle2 className="size-3.5" /> 已上线
       </Badge>
     );
   if (status === "verified")
@@ -70,9 +70,9 @@ function RecordRow({ label, value, copy }: { label: string; value: string; copy?
 function DnsRecord({ type, name, value }: { type: string; name: string; value: string }) {
   return (
     <div className="rounded-lg border bg-background">
-      <RecordRow label="Type" value={type} />
-      <RecordRow label="Name" value={name} copy />
-      <RecordRow label="Value" value={value} copy />
+      <RecordRow label="类型" value={type} />
+      <RecordRow label="名称" value={name} copy />
+      <RecordRow label="值" value={value} copy />
     </div>
   );
 }
@@ -123,7 +123,7 @@ export function Domains() {
         setMode(r.mode);
         setDomains(r.domains);
       })
-      .catch(() => toast.error("Couldn't load domains"));
+      .catch(() => toast.error("加载域名失败"));
   }, []);
 
   async function add(e: FormEvent) {
@@ -138,9 +138,9 @@ export function Domains() {
       setDomains((d) => [domain, ...(d ?? [])]);
       setOpen((s) => new Set(s).add(domain.id)); // expand the one just added
       setHostname("");
-      toast.success("Domain added — follow the steps to connect it");
+      toast.success("域名已添加——请按步骤完成连接");
     } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : "Couldn't add domain");
+      toast.error(err instanceof ApiError ? err.message : "添加域名失败");
     } finally {
       setAdding(false);
     }
@@ -153,9 +153,9 @@ export function Domains() {
       setDomains((list) => (list ?? []).map((x) => (x.id === domain.id ? domain : x)));
       toast.success(
         domain.status === "active"
-          ? "Domain is live!"
+          ? "域名已上线！"
           : domain.status === "verified"
-            ? "Domain verified!"
+            ? "域名已验证！"
             : "仍在等待 DNS 生效",
       );
     } catch (err) {
@@ -168,8 +168,8 @@ export function Domains() {
   async function remove(d: DomainDTO) {
     if (
       !(await confirm({
-        title: `Remove ${d.hostname}?`,
-        confirmLabel: "Remove",
+        title: `移除 ${d.hostname}？`,
+        confirmLabel: "移除",
         destructive: true,
       }))
     )
@@ -197,29 +197,28 @@ export function Domains() {
         <h1 className="display text-3xl">自定义域名</h1>
         <p className="max-w-prose text-sm text-muted-foreground">
           使用你自己的域名提供短链服务，例如{" "}
-          <span className="font-medium text-foreground">go.yourbrand.com/abc</span> — instead of
-          the default one.
+          <span className="font-medium text-foreground">go.yourbrand.com/abc</span>，而非默认域名。
         </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <HowStep n={1} title="Add your domain" desc="Enter a subdomain you own in the box below." />
+        <HowStep n={1} title="添加你的域名" desc="在下方输入框中填入你拥有的子域名。" />
         <HowStep
           n={2}
-          title="Add one DNS record"
+          title="添加一条 DNS 记录"
           desc={
             mode === "saas"
-              ? "Paste the CNAME + TXT we give you into your domain's DNS."
-              : "Paste the TXT record we give you into your domain's DNS."
+              ? "将我们提供的 CNAME + TXT 记录粘贴到你的域名 DNS 中。"
+              : "将我们提供的 TXT 记录粘贴到你的域名 DNS 中。"
           }
         />
         <HowStep
           n={3}
-          title="It goes live"
+          title="正式上线"
           desc={
             mode === "saas"
-              ? "Once it resolves, it connects with TLS automatically."
-              : "Once verified, an admin connects it and your links work on it."
+              ? "解析生效后，将自动以 TLS 连接。"
+              : "验证通过后，管理员会完成连接，你的短链即可在该域名上使用。"
           }
         />
       </div>
@@ -233,7 +232,7 @@ export function Domains() {
               id="domain"
               value={hostname}
               onChange={(e) => setHostname(e.target.value)}
-              placeholder="go.yourbrand.com"
+              placeholder="例如 go.yourbrand.com"
               className="pl-9"
               autoComplete="off"
               autoCapitalize="off"
@@ -246,16 +245,16 @@ export function Domains() {
         </form>
         {typed && !validHost ? (
           <p className="text-xs text-destructive">
-            Enter a valid domain like go.brand.com — no http:// or paths.
+            请输入有效域名，例如 go.brand.com——不要带 http:// 或路径。
           </p>
         ) : validHost && cleanedHost !== hostname.trim().toLowerCase() ? (
           <p className="text-xs text-muted-foreground">
-            Will be added as{" "}
+            将添加为{" "}
             <span className="font-medium text-foreground">{cleanedHost}</span>.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            A domain or subdomain you control — we'll show the exact DNS record to add next.
+            你掌控的域名或子域名——下一步我们会给出需要添加的准确 DNS 记录。
           </p>
         )}
       </div>
@@ -270,7 +269,7 @@ export function Domains() {
         <div className="rounded-xl border border-dashed py-12 text-center">
           <Globe className="mx-auto size-7 text-muted-foreground/60" />
           <p className="mt-2 text-sm font-medium">暂无自定义域名</p>
-          <p className="text-sm text-muted-foreground">Add one above to brand your short links.</p>
+          <p className="text-sm text-muted-foreground">在上方添加一个，让你的短链带上品牌域名。</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -314,13 +313,11 @@ export function Domains() {
                       {!done && d.records.length > 0 && (
                         <div className="space-y-3">
                           <p className="text-sm text-muted-foreground">
-                            添加 {d.records.length > 1 ? "these records" : "this record"} in your
-                            DNS provider (Cloudflare, Namecheap, GoDaddy…), then check the
-                            connection.
+                            在你的 DNS 服务商（Cloudflare、Namecheap、GoDaddy…）处添加{d.records.length > 1 ? "这些记录" : "这条记录"}，然后检查连接。
                           </p>
                           {cleanupDays > 0 && (
                             <p className="text-xs font-medium text-amber-600 dark:text-amber-500">
-                              Verify within{" "}
+                              请在{" "}
                               {Math.max(
                                 0,
                                 Math.ceil(
@@ -328,7 +325,7 @@ export function Domains() {
                                     (Date.now() - new Date(d.createdAt).getTime()) / 86_400_000,
                                 ),
                               )}{" "}
-                              days or this domain is removed automatically.
+                              天内完成验证，否则该域名将被自动移除。
                             </p>
                           )}
                           {d.records.map((r, i) => (
@@ -341,12 +338,11 @@ export function Domains() {
                               onClick={() => check(d)}
                               disabled={loading}
                             >
-                              <RefreshCw className={loading ? "animate-spin" : ""} /> Check
-                              connection
+                              <RefreshCw className={loading ? "animate-spin" : ""} /> 检查连接
                             </Button>
                             <span className="text-xs text-muted-foreground">
-                              DNS can take a few minutes to propagate
-                              {d.mode === "saas" ? " — TLS is issued automatically." : "."}
+                              DNS 生效可能需要几分钟
+                              {d.mode === "saas" ? "——TLS 证书将自动签发。" : "。"}
                             </span>
                           </div>
                         </div>
@@ -354,16 +350,15 @@ export function Domains() {
 
                       {d.status === "verified" && d.mode === "dns" && (
                         <NoticeBox>
-                          Ownership confirmed. An admin connects{" "}
-                          <strong className="text-foreground">{d.hostname}</strong> and TLS is
-                          issued — your links go live shortly after.
+                          所有权已确认。管理员将连接{" "}
+                          <strong className="text-foreground">{d.hostname}</strong> 并签发 TLS 证书——之后不久你的短链即可上线。
                         </NoticeBox>
                       )}
 
                       {d.status === "active" && (
                         <NoticeBox>
-                          Live — your short links now work at{" "}
-                          <strong className="text-foreground">{d.hostname}</strong>.
+                          已上线——你的短链现在可在{" "}
+                          <strong className="text-foreground">{d.hostname}</strong> 上使用。
                         </NoticeBox>
                       )}
                     </div>

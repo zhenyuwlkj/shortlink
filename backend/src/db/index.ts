@@ -23,7 +23,7 @@ interface DbHandle {
 function pgClient(env: AppBindings) {
   if (!env.HYPERDRIVE) {
     throw new Error(
-      "DB_DRIVER=postgres but no HYPERDRIVE binding is configured (uncomment the hyperdrive block in wrangler.jsonc)",
+      "DB_DRIVER=postgres，但未配置 HYPERDRIVE 绑定（请取消 wrangler.jsonc 中 hyperdrive 配置块的注释）",
     );
   }
   const client = postgres(env.HYPERDRIVE.connectionString, {
@@ -48,7 +48,7 @@ function resolveDialect(env: AppBindings): Dialect {
 export function getDbHandle(env: AppBindings): DbHandle {
   if (resolveDialect(env) === "sqlite") {
     if (!env.DB) {
-      throw new Error("DB_DRIVER=d1 but no D1 binding `DB` is configured");
+      throw new Error("DB_DRIVER=d1，但未配置 D1 绑定 `DB`");
     }
     const db = drizzleD1(env.DB, {
       schema: sqliteSchema,
