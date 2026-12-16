@@ -200,3 +200,40 @@ export function initZhCN() {
   const obs = new MutationObserver(() => run());
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
+
+Object.assign(dict, {
+  "Destination URL(s)": "目标链接", "Add another destination": "添加另一个目标地址",
+  "Weighted random redirect — set relative traffic weights per destination.": "加权随机跳转 — 为每个目标地址设置相对流量权重。",
+  "Custom back-half": "自定义后缀", "Domain preview:": "域名预览：", "Randomise": "随机生成", "Randomize": "随机生成",
+  "AI title": "AI 标题", "Suggest a title": "建议标题", "Suggest": "建议", "Social preview (Open Graph)": "社交分享预览（Open Graph）",
+  "Overrides the page's og:title.": "覆盖页面的 og:title。", "Overrides the page’s og:title.": "覆盖页面的 og:title。",
+  "Social preview image": "社交分享预览图", "Upload an image (max 5 MB) or paste an image URL": "上传图片（最大 5 MB）或粘贴图片链接",
+  "Upload image": "上传图片", "Choose file": "选择文件", "Remove image": "移除图片",
+  "Password-protect this link": "为此短链设置密码保护", "Visitors must enter this password before redirecting.": "访客必须输入此密码才能跳转。",
+  "Link password": "短链密码", "Leave blank to keep the current password": "留空则保留当前密码",
+  "Expiry & limits": "过期与限制", "Expire at": "过期时间", "Max clicks (0 = unlimited)": "最大点击次数（0 = 无限制）",
+  "Clicks before the link stops working.": "达到此点击次数后短链将失效。",
+  "Smart routing": "智能路由", "Send visitors to different destinations based on their device or country.": "根据访客的设备或国家/地区发送到不同目标地址。",
+  "Device rule": "设备规则", "Country rule": "国家/地区规则", "Add rule": "添加规则",
+  "Fallback destination": "备用目标地址", "When no rule matches": "无规则匹配时",
+  "UTM builder": "UTM 生成器", "UTM source": "UTM 来源", "UTM medium": "UTM 媒介", "UTM campaign": "UTM 活动",
+  "UTM term": "UTM 关键词", "UTM content": "UTM 内容", "Apply UTM": "应用 UTM",
+  "Create link": "创建短链", "Save link": "保存短链", "Delete link": "删除短链",
+  "Link settings": "短链设置", "QR style": "二维码样式", "Customize QR": "定制二维码",
+  "Foreground color": "前景色", "Background color": "背景色", "Corner style": "边角样式",
+  "Logo in center": "中心标志", "Scan to open": "扫码打开", "Copy image": "复制图片",
+  "Clicks (last 30 days)": "点击量（最近 30 天）", "Last click": "最近点击", "First click": "首次点击",
+  "No clicks in this period": "此期间暂无点击", "By country": "按国家/地区", "By device": "按设备",
+  "By browser": "按浏览器", "By referrer": "按来源", "By OS": "按操作系统",
+  "Domain settings": "域名设置", "Connect a domain": "连接域名", "Point your DNS": "配置你的 DNS",
+  "API documentation": "API 文档", "Base URL": "基础地址", "Authorization": "授权",
+  "Bearer token": "Bearer 令牌", "Scopes": "权限范围", "Read": "只读", "Write": "读写",
+  "Profile settings": "个人资料设置", "Avatar": "头像", "Change avatar": "更换头像",
+  "Two-factor authentication": "双重验证", "Sessions": "登录会话", "Sign out all devices": "退出所有设备",
+  "Site name": "站点名称", "Registration": "注册", "Open registration": "开放注册",
+  "Closed registration": "关闭注册", "Invite only": "仅限邀请", "Default plan": "默认套餐",
+  "System health": "系统健康", "Database": "数据库", "Storage": "存储", "Cache": "缓存",
+  "Audit log": "审计日志", "Recent activity": "最近活动", "View all": "查看全部",
+  "7m ago": "7 分钟前", "URL Shortener": "短链工具",
+});
+patterns.push([/^(\d+)m ago$/, "$1 分钟前"], [/^(\d+)h ago$/, "$1 小时前"], [/^(\d+)d ago$/, "$1 天前"]);
