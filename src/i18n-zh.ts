@@ -286,3 +286,9 @@ Object.assign(dict, {
   "This short link doesn’t exist or has been removed.": "此短链不存在或已被删除。",
   "Go home": "返回首页", "404": "404",
 });
+
+Object.assign(dict, {
+  "Add UTM tracking, device routing & social card": "添加 UTM 追踪、设备路由与社交卡片",
+  "Notifications alt+T": "通知", "marketing, q1-campaign...": "营销、q1-活动…",
+  "my-link": "我的短链", "your-link": "你的短链",
+});
