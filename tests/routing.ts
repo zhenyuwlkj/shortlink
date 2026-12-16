@@ -4,7 +4,7 @@
  *
  * Precedence: matching per-country rule > per-OS deep link > destination.
  */
-import { routeDestination, type CachedLink } from "../worker/lib/cache";
+import { routeDestination, type CachedLink } from "../backend/src/lib/cache";
 
 let pass = 0;
 let fail = 0;

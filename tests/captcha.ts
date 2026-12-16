@@ -17,21 +17,21 @@ import {
   newOpaqueSecret,
   sha256Hex,
   verifyPowSolution,
-} from "../worker/lib/captcha/crypto";
-import { assessBehavior, hardFailure, isCompleteProbe } from "../worker/lib/captcha/risk";
-import { scoreRequest, type RequestEnv } from "../worker/lib/captcha/requestSignals";
-import { scoreTransport, transportCohort } from "../worker/lib/captcha/transport";
-import { reputationScore } from "../worker/lib/captcha/reputation";
-import { takeToken } from "../worker/lib/captcha/tokenBucket";
+} from "../backend/src/lib/captcha/crypto";
+import { assessBehavior, hardFailure, isCompleteProbe } from "../backend/src/lib/captcha/risk";
+import { scoreRequest, type RequestEnv } from "../backend/src/lib/captcha/requestSignals";
+import { scoreTransport, transportCohort } from "../backend/src/lib/captcha/transport";
+import { reputationScore } from "../backend/src/lib/captcha/reputation";
+import { takeToken } from "../backend/src/lib/captcha/tokenBucket";
 import {
   detectDeception,
   generateDecoys,
   decoyToken,
   isDecoyToken,
   decoyResponse,
-} from "../worker/lib/captcha/decoys";
-import { isHoneyRef, issueHoneyRef, verifyHoneyRef } from "../worker/lib/captcha/honey";
-import { GAME_PLUGINS, generateGame } from "../worker/lib/captcha/games";
+} from "../backend/src/lib/captcha/decoys";
+import { isHoneyRef, issueHoneyRef, verifyHoneyRef } from "../backend/src/lib/captcha/honey";
+import { GAME_PLUGINS, generateGame } from "../backend/src/lib/captcha/games";
 import type {
   CaptchaEvent,
   CaptchaEvidence,

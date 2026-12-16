@@ -5,8 +5,8 @@
  */
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
-import app from "../worker/index";
-import * as schema from "../worker/db/schema";
+import app from "../backend/src/index";
+import * as schema from "../backend/src/db/schema";
 
 const DB_URL = process.env.DBURL!;
 const BASE = "https://localhost"; // exercise the production code paths (CSP, __Host- cookie)

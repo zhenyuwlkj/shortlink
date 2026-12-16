@@ -5,7 +5,7 @@
  * The model reply is UNTRUSTED — these check we extract only well-formed,
  * length-clamped, reserved-filtered suggestions and reject everything else.
  */
-import { parseAiResponse } from "../worker/lib/aiAssistant";
+import { parseAiResponse } from "../backend/src/lib/aiAssistant";
 
 let pass = 0;
 let fail = 0;

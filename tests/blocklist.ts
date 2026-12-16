@@ -6,7 +6,7 @@
  * destination host is punycode-encoded by new URL() but a Unicode blocklist
  * entry must still match (and vice versa) — plus wildcard/subdomain behavior.
  */
-import { isBlockedDestination } from "../worker/lib/settings";
+import { isBlockedDestination } from "../backend/src/lib/settings";
 
 let pass = 0;
 let fail = 0;

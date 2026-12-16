@@ -21,7 +21,7 @@ let migrationsDir = "drizzle/sqlite";
 let accountId = process.env.CLOUDFLARE_ACCOUNT_ID || undefined;
 try {
   // After a build the active driver/DB is in the built (comment-free) config.
-  const cfg = JSON.parse(readFileSync("dist/shortlink/wrangler.json", "utf8"));
+  const cfg = JSON.parse(readFileSync("frontend/dist/shortlink/wrangler.json", "utf8"));
   const d1 = cfg.d1_databases?.[0];
   if (d1?.database_name) dbName = d1.database_name;
   if (d1?.migrations_dir) migrationsDir = d1.migrations_dir;

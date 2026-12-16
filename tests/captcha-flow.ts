@@ -15,8 +15,8 @@
  * than read `obj.shape`, is the whole point of shipping nameless geometry.
  */
 import postgres from "postgres";
-import app from "../worker/index";
-import { sha256Hex } from "../worker/lib/captcha/crypto";
+import app from "../backend/src/index";
+import { sha256Hex } from "../backend/src/lib/captcha/crypto";
 
 const DB_URL =
   process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE ??

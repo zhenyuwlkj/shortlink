@@ -1,5 +1,5 @@
 /** Correctness + speed check for the synchronous SHA-256 used by the PoW worker. */
-import { sha256, leadingZeroBits } from "../src/lib/sha256";
+import { sha256, leadingZeroBits } from "../frontend/src/lib/sha256";
 
 const hex = (b: Uint8Array) =>
   Array.from(b).map((x) => x.toString(16).padStart(2, "0")).join("");

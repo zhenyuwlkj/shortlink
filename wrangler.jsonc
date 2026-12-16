@@ -2,11 +2,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shortlink",
   "workers_dev": true,
-  "main": "./worker/index.ts",
+  "main": "./backend/src/index.ts",
   "compatibility_date": "2026-06-08",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": "./dist/client",
+    "directory": "./frontend/dist/client",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/*", "!/assets/*"]
@@ -15,7 +15,7 @@
     "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1  }
   },
   // Daily cleanup of custom domains left unverified past the admin-configured
-  // window (worker/index.ts `scheduled`).
+  // window (backend/src/index.ts `scheduled`).
   "triggers": {
     "crons": ["0 3 * * *"]
   },
@@ -37,7 +37,7 @@
     // migrations are applied automatically — see `d1_databases` below.
     "DB_DRIVER": "d1",
     // Password PBKDF2 cost. Default 20000 fits the Workers FREE 10ms CPU budget
-    // (paired with a server-side pepper — see worker/lib/password.ts). Keep it
+    // (paired with a server-side pepper — see backend/src/lib/password.ts). Keep it
     // <= ~45000 on the free plan; raise toward OWASP's 600000 only on Workers
     // Paid (30s CPU). Old hashes upgrade automatically on the next login.
     "PBKDF2_ITERATIONS": "20000"
@@ -89,7 +89,7 @@
   // --- Use Postgres instead of D1 (optional) -----------------------------------
   // Set "DB_DRIVER": "postgres" above, provision Hyperdrive and paste its id, then
   // uncomment the block below. Also flip the `DB` / `HYPERDRIVE` optionality in
-  // worker/env.ts (see the notes there). Local dev reads the connection string
+  // backend/src/env.ts (see the notes there). Local dev reads the connection string
   // from .dev.vars (see .dev.vars.example).
   //   npx wrangler hyperdrive create shortlink-db --connection-string="postgres://USER:PASS@HOST:5432/DB?sslmode=require"
   // "hyperdrive": [

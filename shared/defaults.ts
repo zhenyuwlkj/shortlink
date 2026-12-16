@@ -5,7 +5,7 @@
 
 import type { BrandCopy } from "./types";
 
-export const DEFAULT_APP_NAME = "Shortlink";
+export const DEFAULT_APP_NAME = "逍遥短链";
 export const DEFAULT_BRAND_COLOR = "#e5392e";
 export const DEFAULT_OG_TEMPLATE = "minimal";
 export const DEFAULT_OG_FONT = "ibm-plex-thai";
@@ -15,38 +15,38 @@ export const DEFAULT_OG_FONT = "ibm-plex-thai";
 export const DEFAULT_BRAND_COPY: BrandCopy = {
   errors: {
     "not-found": {
-      heading: "Link not found",
-      sub: "There’s no link at this address. It may have been mistyped or removed.",
+      heading: "短链不存在",
+      sub: "此地址没有对应的短链，可能输入有误或已被删除。",
     },
     expired: {
-      heading: "Link expired",
-      sub: "This link has reached its expiry date and no longer works.",
+      heading: "短链已过期",
+      sub: "此短链已到期，无法继续使用。",
     },
     disabled: {
-      heading: "Link unavailable",
-      sub: "This link has been turned off by its owner.",
+      heading: "短链不可用",
+      sub: "此短链已被其所有者停用。",
     },
     "rate-limited": {
-      heading: "Too many attempts",
-      sub: "You’ve made too many requests in a short time. Please wait a moment and try again.",
+      heading: "尝试次数过多",
+      sub: "短时间内请求过多，请稍后再试。",
     },
     error: {
-      heading: "Something went wrong",
-      sub: "We hit an unexpected error. Please try again in a moment.",
+      heading: "出错了",
+      sub: "发生了意外错误，请稍后再试。",
     },
   },
   password: {
-    heading: "Protected link",
-    sub: "This link is password protected. Enter the password to continue.",
-    label: "Password",
-    button: "Unlock link",
+    heading: "受保护的短链",
+    sub: "此短链受密码保护，请输入密码后继续。",
+    label: "密码",
+    button: "解锁短链",
   },
   interstitial: {
-    heading: "Check before you continue",
-    sub: "This short link is taking you to an external website.",
-    leaving: "You’re heading to",
-    continue: "Continue",
+    heading: "继续前请确认",
+    sub: "此短链将带你前往外部网站。",
+    leaving: "你即将前往",
+    continue: "继续前往",
   },
-  homeCta: "Go to homepage",
+  homeCta: "返回首页",
   support: { label: "", url: "" },
 };

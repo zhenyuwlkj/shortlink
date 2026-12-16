@@ -3,7 +3,7 @@
 // browser. Run: npx tsx scripts/og-preview.ts  → writes _og-preview.png
 import { createCanvas, GlobalFonts, type Canvas } from "@napi-rs/canvas";
 import { writeFileSync } from "node:fs";
-import { OG_TEMPLATES, renderOg, OG_W, OG_H } from "../src/lib/ogTemplates";
+import { OG_TEMPLATES, renderOg, OG_W, OG_H } from "../frontend/src/lib/ogTemplates";
 
 const FONTS: [string, string, number][] = [
   ["public/og-fonts/ibm-plex-thai-400.woff2", "IBMPlexThaiOG", 400],

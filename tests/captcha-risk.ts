@@ -6,7 +6,7 @@
  * (the move-physics checks never fired) must now accrue soft risk, while a
  * varied human interaction stays clean.
  */
-import { assessBehavior } from "../worker/lib/captcha/risk";
+import { assessBehavior } from "../backend/src/lib/captcha/risk";
 import type { CaptchaEvidence, CaptchaEvent, CaptchaSignals } from "@shared/captcha";
 
 let pass = 0;

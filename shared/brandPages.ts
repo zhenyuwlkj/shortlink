@@ -51,7 +51,7 @@ const safeHref = (u: string): string => {
 
 function renderShell(cfg: BrandBits, o: ShellOpts): string {
   const brand = /^#[0-9a-fA-F]{6}$/.test(cfg.brandColor) ? cfg.brandColor : DEFAULT_BRAND_COLOR;
-  const app = htmlEsc(cfg.appName || "Shortlink");
+  const app = htmlEsc(cfg.appName || "逍遥短链");
   const initial = htmlEsc((cfg.appName || "S").trim().charAt(0).toUpperCase());
   const logo = cfg.logoUrl
     ? `<img src="${htmlEsc(cfg.logoUrl)}" alt="" width="46" height="46">`

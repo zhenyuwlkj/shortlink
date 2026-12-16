@@ -2,8 +2,8 @@
  * Unit tests for the peppered password hashing (worker/lib/password.ts).
  * Run: `npx tsx tests/password.ts` (no DB, no bindings — pure crypto).
  */
-import { hashPassword, needsRehash, verifyPassword } from "../worker/lib/password";
-import { bytesToHex } from "../worker/lib/encoding";
+import { hashPassword, needsRehash, verifyPassword } from "../backend/src/lib/password";
+import { bytesToHex } from "../backend/src/lib/encoding";
 
 let pass = 0;
 let fail = 0;

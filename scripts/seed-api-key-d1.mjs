@@ -28,7 +28,7 @@ if (!email) {
 
 let accountId = process.env.CLOUDFLARE_ACCOUNT_ID || undefined;
 try {
-  const cfg = JSON.parse(readFileSync("dist/shortlink/wrangler.json", "utf8"));
+  const cfg = JSON.parse(readFileSync("frontend/dist/shortlink/wrangler.json", "utf8"));
   if (!accountId && cfg.account_id) accountId = cfg.account_id;
 } catch {
   /* no built config — rely on wrangler's own account context */

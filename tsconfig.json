@@ -19,10 +19,10 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["./frontend/src/*"],
       "@shared/*": ["./shared/*"]
     },
     "types": ["vite/client"]
   },
-  "include": ["src", "shared"]
+  "include": ["frontend/src", "shared"]
 }
