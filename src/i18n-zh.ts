@@ -292,3 +292,6 @@ Object.assign(dict, {
   "Notifications alt+T": "通知", "marketing, q1-campaign...": "营销、q1-活动…",
   "my-link": "我的短链", "your-link": "你的短链",
 });
+
+patterns.push([/URL Shortener/, "短链工具"]);
+Object.assign(dict, { "marketing, q1-campaign...": "营销、q1-活动…" });
